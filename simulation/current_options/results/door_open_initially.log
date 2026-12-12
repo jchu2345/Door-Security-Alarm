@@ -1,0 +1,20 @@
+Note: gnd in a subcircuit is not set to 0 automatically
+
+Note: Compatibility modes selected: ps
+
+
+Circuit: door alarm door_open_initially, generated from native kicad netlist
+
+Reducing trtol to 1 for xspice 'A' devices
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+ Reference value :  6.75849e-01
+ Reference value :  1.75635e+00
+ Reference value :  2.84560e+00
+ Reference value :  3.70235e+00
+ Reference value :  4.45064e+00
+No. of Data Rows : 22211
+ngspice-47 done

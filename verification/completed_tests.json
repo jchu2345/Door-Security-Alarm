@@ -1,0 +1,19 @@
+{
+  "revision": "1.4",
+  "native_loader": "Eeschema 9.0.7",
+  "erc_errors": 0,
+  "erc_warnings": 0,
+  "simulator": "ngspice 47 with XSPICE",
+  "simulation_temperature_C": 27,
+  "simulation_cases": 13,
+  "simulation_checks": 212,
+  "all_checks_passed": true,
+  "electrical_design_sha256": "e8a6088b4b898213bccab70ff52e8afbea3d7fed1dc0ce5232d9f29152bdf710",
+  "simulation_models_sha256": "3634bf967c45ea9be1f11900b78e42d37b562503f3ab26db9f9cade639894ff4",
+  "native_components": 53,
+  "native_nets_including_two_NC": 37,
+  "physical_tests_performed": false,
+  "physical_delay_calibration_performed": false,
+  "recommended_measured_release_to_alarm_s": 3.1,
+  "models_and_limits": "simulation/README.md"
+}

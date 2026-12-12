@@ -1,0 +1,206 @@
+{
+  "name": "bounce",
+  "passed": true,
+  "samples": 49587,
+  "checks": [
+    {
+      "test": "No simultaneous SET and RESET after settling",
+      "passed": true,
+      "overlap_samples": 0
+    },
+    {
+      "test": "Held button or timed grace continuously inhibits SET and silences buzzer",
+      "passed": true,
+      "start_s": 1,
+      "stop_s": 4
+    },
+    {
+      "test": "RESET release grace duration in calibrated range",
+      "passed": true,
+      "release_s": 1.1,
+      "grace_delay_s": 3.1348963499999996,
+      "trim_ohms": 80000
+    },
+    {
+      "test": "Ordinary opening outside grace triggers within 100ms",
+      "passed": true,
+      "opening_s": 0.3021,
+      "response_ms": 18.50136200000002
+    },
+    {
+      "test": "Selected cleared initial state",
+      "passed": true,
+      "time_s": 0.19996,
+      "alarm": 0,
+      "reset_enable_V": 0.06275087
+    },
+    {
+      "test": "Ordinary opening bounce alarms",
+      "passed": true,
+      "time_s": 0.400035237,
+      "alarm": 1,
+      "reset_enable_V": 4.76784569
+    },
+    {
+      "test": "Closing bounce retains alarm",
+      "passed": true,
+      "time_s": 0.799969794,
+      "alarm": 1,
+      "reset_enable_V": 4.80331858
+    },
+    {
+      "test": "RESET bounce clears",
+      "passed": true,
+      "time_s": 1.19999623,
+      "alarm": 0,
+      "reset_enable_V": 0.0627508617
+    },
+    {
+      "test": "Closed after grace stays quiet",
+      "passed": true,
+      "time_s": 4.5000005,
+      "alarm": 0,
+      "reset_enable_V": 0.06275087
+    },
+    {
+      "test": "NE555 reset LOW <0.3V when cleared",
+      "passed": true,
+      "maximum_V": 0.0627567235
+    },
+    {
+      "test": "Normal green ON red OFF buzzer OFF",
+      "passed": true,
+      "green_min_mA": 1.8419150727272726,
+      "red_max_mA": 7.878787830904774e-08
+    },
+    {
+      "test": "Alarm red ON green OFF",
+      "passed": true,
+      "red_min_mA": 2.0109773818181815,
+      "green_max_mA": 7.878787884733769e-08
+    },
+    {
+      "test": "Buzzer driver settled saturation <0.3V",
+      "passed": true,
+      "collector_99percent_V": 0.09714976295700001,
+      "maximum_settled_collector_V": 0.0971497655,
+      "output_edge_allowance_ms": 1
+    }
+  ],
+  "case": {
+    "name": "bounce",
+    "stop": 4.7,
+    "maxstep": 0.0001,
+    "door": [
+      [
+        0,
+        1
+      ],
+      [
+        0.3,
+        0
+      ],
+      [
+        0.3005,
+        1
+      ],
+      [
+        0.301,
+        0
+      ],
+      [
+        0.3016,
+        1
+      ],
+      [
+        0.3021,
+        0
+      ],
+      [
+        0.7,
+        1
+      ],
+      [
+        0.7005,
+        0
+      ],
+      [
+        0.701,
+        1
+      ]
+    ],
+    "button": [
+      [
+        0,
+        0
+      ],
+      [
+        0.9,
+        1
+      ],
+      [
+        0.9005,
+        0
+      ],
+      [
+        0.901,
+        1
+      ],
+      [
+        0.902,
+        0
+      ],
+      [
+        0.903,
+        1
+      ],
+      [
+        1.1,
+        0
+      ]
+    ],
+    "samples": [
+      [
+        0.2,
+        0,
+        "Selected cleared initial state"
+      ],
+      [
+        0.4,
+        1,
+        "Ordinary opening bounce alarms"
+      ],
+      [
+        0.8,
+        1,
+        "Closing bounce retains alarm"
+      ],
+      [
+        1.2,
+        0,
+        "RESET bounce clears"
+      ],
+      [
+        4.5,
+        0,
+        "Closed after grace stays quiet"
+      ]
+    ],
+    "quiet_grace_windows": [
+      [
+        1,
+        4
+      ]
+    ],
+    "measure_delays": [
+      {
+        "release": 1.1
+      }
+    ],
+    "ordinary_openings": [
+      0.3021
+    ]
+  },
+  "electrical_design_sha256": "e8a6088b4b898213bccab70ff52e8afbea3d7fed1dc0ce5232d9f29152bdf710",
+  "simulation_models_sha256": "3634bf967c45ea9be1f11900b78e42d37b562503f3ab26db9f9cade639894ff4"
+}

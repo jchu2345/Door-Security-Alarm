@@ -1,0 +1,212 @@
+Note: gnd in a subcircuit is not set to 0 automatically
+
+Note: Compatibility modes selected: ps
+
+
+Circuit: door alarm fast_timing, generated from native kicad netlist
+
+Reducing trtol to 1 for xspice 'A' devices
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+
+Initial Transient Solution
+--------------------------
+
+Node                                   Voltage
+----                                   -------
+vin                                        9.5
+door_ctrl                                    1
+button_ctrl                                  0
+reed_wire                          0.000929885
+button_n                               9.29881
+sense                                0.0929885
+set_rc                                 9.29885
+reset_rc                               9.29885
+timing                               0.0093833
+control                                6.19923
+vdd                                    9.29885
+grace_rc                           0.000247212
+grace_control                          6.19923
+safe_or_held                           9.29885
+set_fast                               9.29885
+reset_n                                9.29885
+reset_fast                             9.29885
+buzzer_low                             9.29885
+red_anode                              9.29885
+red_low                                 8.2042
+green_anode                            2.72382
+green_low                            0.0571048
+grace_disch                            9.29881
+red_base                           1.82118e-07
+green_base                            0.696421
+buzzer_base                         9.3949e-09
+timer_enable                         0.0618507
+enable_base                           0.700279
+alarm_active                       3.28437e-09
+discharge                            0.0093833
+buzzer_drive                       2.76321e-10
+normal                                 8.99414
+grace_feed                             3.91545
+xu3a.xa.vp                             4.94943
+xu3a.xa.vn                             4.19149
+xu3a.xa.set                                  0
+xu3a.xa.reset                                1
+xu3a.aq                                      0
+xu3a.xb.vp                             4.94943
+xu3a.xb.vn                             4.19149
+xu3a.xb.set                                  1
+xu3a.xb.reset                                0
+xu3a.bq                                      1
+xu3a.raw                               9.29885
+xu3a.delayed                           9.29885
+xu3a.buffer                            9.29885
+safe_or_held_drv                       9.29885
+xu3b.xa.vp                             4.94943
+xu3b.xa.vn                             4.19149
+xu3b.xa.set                                  1
+xu3b.xa.reset                                0
+xu3b.aq                                      1
+xu3b.xb.vp                             4.94943
+xu3b.xb.vn                             4.19149
+xu3b.xb.set                                  1
+xu3b.xb.reset                                0
+xu3b.bq                                      1
+xu3b.raw                                     0
+xu3b.delayed                                 0
+xu3b.buffer                                  0
+set_alarm_drv                                0
+xu3c.xa.vp                             4.94943
+xu3c.xa.vn                             4.19149
+xu3c.xa.set                                  0
+grace_high                                   0
+xu3c.xa.reset                                1
+xu3c.aq                                      0
+xu3c.xb.vp                             4.94943
+xu3c.xb.vn                             4.19149
+xu3c.xb.set                                  0
+xu3c.xb.reset                                1
+xu3c.bq                                      0
+xu3c.raw                               9.29885
+xu3c.delayed                           9.29885
+xu3c.buffer                            9.29885
+reset_n_drv                            9.29885
+xu3d.xa.vp                             4.94943
+xu3d.xa.vn                             4.19149
+xu3d.xa.set                                  1
+xu3d.xa.reset                                0
+xu3d.aq                                      1
+xu3d.xb.vp                             4.94943
+xu3d.xb.vn                             4.19149
+xu3d.xb.set                                  1
+xu3d.xb.reset                                0
+xu3d.bq                                      1
+xu3d.raw                                     0
+xu3d.delayed                                 0
+xu3d.buffer                                  0
+reset_active_drv                             0
+set_alarm                                    0
+reset_active                                 0
+xu1a.aq                                      0
+xu1a.aqb                                     1
+xu1a.qdriver                                 0
+xu1a.qbdriver                          9.29885
+xu1b.aq                                      0
+xu1b.aqb                                     1
+xu1b.qdriver                                 0
+xu1b.qbdriver                          9.29885
+unconnected__u1b_q_pad13_                    0
+unconnected__u1b___q__pad12_           9.29885
+xu2.mid                                3.09962
+xu2.set1                                     0
+xu2.reset1                                   1
+xu2.aq                                       0
+xu2.raw                                      0
+xu2.ctl                                      1
+xu4.mid                                3.09962
+xu4.set1                                     0
+xu4.reset1                                   0
+xu4.aq                                       0
+xu4.raw                                      0
+xu4.ctl                                      1
+b.xu4.bdc#branch                             0
+b.xu4.boutput#branch                         0
+b.xu4.breset#branch                          0
+b.xu4.bset#branch                            0
+b.xu2.bdc#branch                             0
+b.xu2.boutput#branch               9.21069e-12
+b.xu2.breset#branch                          0
+b.xu2.bset#branch                            0
+b.xu1b.bqb#branch                 -1.59415e-18
+b.xu1b.bq#branch                             0
+b.xu1a.bqb#branch                  -0.00076178
+b.xu1a.bq#branch                   8.21093e-12
+b.xu3d.bbuffer#branch                        0
+b.xu3d.braw#branch                           0
+b.xu3d.xb.breset#branch                      0
+b.xu3d.xb.bset#branch                        0
+b.xu3d.xb.bvn#branch                         0
+b.xu3d.xb.bvp#branch                         0
+b.xu3d.xa.breset#branch                      0
+b.xu3d.xa.bset#branch                        0
+b.xu3d.xa.bvn#branch                         0
+b.xu3d.xa.bvp#branch                         0
+b.xu3c.bbuffer#branch             -2.78959e-11
+b.xu3c.braw#branch                -4.03174e-19
+b.xu3c.xb.breset#branch                      0
+b.xu3c.xb.bset#branch                        0
+b.xu3c.xb.bvn#branch                         0
+b.xu3c.xb.bvp#branch                         0
+b.xu3c.xa.breset#branch                      0
+b.xu3c.xa.bset#branch                        0
+b.xu3c.xa.bvn#branch                         0
+b.xu3c.xa.bvp#branch                         0
+b.xu3b.bbuffer#branch                        0
+b.xu3b.braw#branch                           0
+b.xu3b.xb.breset#branch                      0
+b.xu3b.xb.bset#branch                        0
+b.xu3b.xb.bvn#branch                         0
+b.xu3b.xb.bvp#branch                         0
+b.xu3b.xa.breset#branch                      0
+b.xu3b.xa.bset#branch                        0
+b.xu3b.xa.bvn#branch                         0
+b.xu3b.xa.bvp#branch                         0
+b.xu3a.bbuffer#branch             -1.85985e-11
+b.xu3a.braw#branch                -4.03174e-19
+b.xu3a.xb.breset#branch                      0
+b.xu3a.xb.bset#branch                        0
+b.xu3a.xb.bvn#branch                         0
+b.xu3a.xb.bvp#branch                         0
+b.xu3a.xa.breset#branch                      0
+b.xu3a.xa.bset#branch                        0
+b.xu3a.xa.bvn#branch                         0
+b.xu3a.xa.bvp#branch                         0
+vbutton#branch                               0
+vdoor#branch                                 0
+vsup#branch                         -0.0151371
+a.xu4.adac#branch_1_0                        0
+a.xu2.adac#branch_1_0                        0
+a.xu1b.adac#branch_1_0                       0
+a.xu1b.adac#branch_1_1                       0
+a.xu1a.adac#branch_1_0                       0
+a.xu1a.adac#branch_1_1                       0
+a.xu3d.xb.adac#branch_1_0                    0
+a.xu3d.xa.adac#branch_1_0                    0
+a.xu3c.xb.adac#branch_1_0                    0
+a.xu3c.xa.adac#branch_1_0                    0
+a.xu3b.xb.adac#branch_1_0                    0
+a.xu3b.xa.adac#branch_1_0                    0
+a.xu3a.xb.adac#branch_1_0                    0
+a.xu3a.xa.adac#branch_1_0                    0
+
+ Reference value :  8.86395e-01
+ Reference value :  1.77108e+00
+ Reference value :  2.69657e+00
+ Reference value :  3.50781e+00
+ Reference value :  4.39805e+00
+ Reference value :  5.17633e+00
+ Reference value :  6.25433e+00
+ Reference value :  7.32833e+00
+ Reference value :  8.15557e+00
+No. of Data Rows : 39394
+ngspice-47 done

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#E96A26">
+<title>門警報 · 電路原理動畫</title>
+<link rel="icon" href="../icon-512.png">
+<link rel="stylesheet" href="css/lab.css">
+</head>
+<body>
+<div class="app" id="app">
+  <header class="top">
+    <div class="brand"><span class="sig" aria-hidden="true"></span>
+      <div><div class="eyebrow" id="eyebrow"></div><h1 id="h1"></h1></div></div>
+    <div class="seg" id="viewSeg" role="group"></div>
+    <button type="button" id="btnTour" class="pill"></button>
+    <div class="menuwrap"><button type="button" id="btnScen" class="pill" aria-haspopup="true"></button>
+      <div class="menu" id="scenMenu" hidden></div></div>
+    <div class="seg" id="speedSeg" role="group"></div>
+    <button type="button" id="btnPause" class="ibtn" aria-label="pause"></button>
+    <button type="button" id="btnSound" class="ibtn" aria-label="sound"></button>
+    <div class="seg" id="langSeg" role="group"><button type="button" data-l="zh">繁中</button><button type="button" data-l="en">EN</button></div>
+    <button type="button" id="btnTheme" class="ibtn" aria-label="theme">
+      <svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg></button>
+    <button type="button" id="btnFull" class="pill fsbtn"><svg class="i-enter" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg><svg class="i-exit" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 2v4H2M10 2v4h4M14 10h-4v4M2 10h4v4"/></svg><span id="btnFullT"></span></button>
+  </header>
+
+  <main class="stage" id="stage">
+    <div class="views" id="views">
+      <section class="view" id="schView"><svg id="sch" xmlns="http://www.w3.org/2000/svg"></svg></section>
+      <section class="view" id="pbView"><svg id="pb" xmlns="http://www.w3.org/2000/svg"></svg></section>
+    </div>
+    <div class="legend" id="legend"></div>
+    <div class="zoom">
+      <button type="button" class="ibtn" id="zIn" aria-label="zoom in">+</button>
+      <button type="button" class="ibtn" id="zOut" aria-label="zoom out">−</button>
+      <button type="button" class="ibtn" id="zFit" aria-label="fit"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1.75" y="2.75" width="12.5" height="10.5" rx="1.5"/><rect x="5" y="5.75" width="6" height="4.5" rx=".6"/></svg></button>
+      <button type="button" class="ibtn fsbtn" id="btnFullS" aria-label="fullscreen"><svg class="i-enter" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg><svg class="i-exit" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 2v4H2M10 2v4h4M14 10h-4v4M2 10h4v4"/></svg></button>
+    </div>
+    <div class="narr" id="narr" hidden>
+      <div class="narr-head"><span class="narr-k" id="narrK"></span><span class="narr-n mono" id="narrN"></span>
+        <button type="button" class="x" id="narrX" aria-label="close">×</button></div>
+      <div class="narr-t" id="narrT"></div>
+      <div class="narr-nav"><button type="button" id="narrPrev"></button><span class="narr-hint" id="narrHint"></span><button type="button" id="narrNext" class="primary"></button></div>
+    </div>
+  </main>
+
+  <aside class="side">
+    <section class="card bench" id="bench">
+      <div class="bench-row">
+        <div class="lamp red" id="lampRed"><i></i><span id="lampRedT"></span></div>
+        <div class="lamp green" id="lampGreen"><i></i><span id="lampGreenT"></span></div>
+        <div class="lamp buzz" id="lampBuzz"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="w1" d="M16 9a4 4 0 0 1 0 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path class="w2" d="M18.5 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span id="lampBuzzT"></span></div>
+      </div>
+      <div class="bench-row ctl">
+        <button type="button" id="btnDoor" class="doorbtn"></button>
+        <button type="button" id="btnReset" class="key" aria-label="RESET"><span>RESET</span><small id="resetSub"></small></button>
+        <button type="button" id="btnPower" class="pill small"></button>
+      </div>
+      <div class="readouts mono" id="readouts"></div>
+    </section>
+    <section class="card info" id="info"></section>
+    <button type="button" id="infoX" class="drawer-x" aria-label="close">×</button>
+  </aside>
+
+  <footer class="scope" id="scopeWrap">
+    <canvas id="scope"></canvas>
+  </footer>
+</div>
+
+<script src="js/layout.js"></script>
+<script src="js/board.js"></script>
+<script src="js/content.js"></script>
+<script src="js/why.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/symbols.js"></script>
+<script src="js/schematic.js"></script>
+<script src="js/boardview.js"></script>
+<script src="js/scope.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/scenarios.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

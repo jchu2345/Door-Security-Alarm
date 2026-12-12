@@ -1,0 +1,1450 @@
+Note: gnd in a subcircuit is not set to 0 automatically
+
+Note: Compatibility modes selected: ps
+
+
+Circuit: door alarm randomized_sequence, generated from native kicad netlist
+
+Reducing trtol to 1 for xspice 'A' devices
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+
+Initial Transient Solution
+--------------------------
+
+Node                                   Voltage
+----                                   -------
+vin                                          9
+door_ctrl                                    1
+button_ctrl                                  0
+reed_wire                          0.000871035
+button_n                               8.79951
+sense                                0.0879746
+set_rc                                 8.58853
+reset_rc                               8.58816
+timing                              0.00879076
+control                                5.86637
+vdd                                    8.79955
+grace_rc                           0.000293349
+grace_control                          5.86637
+safe_or_held                           8.79881
+set_fast                               8.58882
+reset_n                                8.79843
+reset_fast                             8.58844
+buzzer_low                             8.79955
+red_anode                              8.79955
+red_low                                7.70889
+green_anode                            2.71774
+green_low                            0.0564293
+grace_disch                             8.7995
+red_base                            1.7283e-07
+green_base                            0.693908
+buzzer_base                          8.978e-09
+timer_enable                         0.0627509
+enable_base                           0.699063
+alarm_active                       3.08625e-09
+discharge                           0.00879076
+buzzer_drive                       2.61495e-10
+normal                                 8.51523
+grace_feed                             2.34676
+xu3a.xu1.xua.vstd_thr                        3
+xu3a.xu1.xua.estd_thr_int1                   3
+xu3a.xu1.xua.estd_thr_int2             8.79955
+xu3a.xu1.xua.vtrp_p                    5.65968
+xu3a.xu1.xua.etrp_p_int1               5.65968
+xu3a.xu1.xua.etrp_p_int2               8.79955
+xu3a.xu1.xua.vtrp_n                    3.92378
+xu3a.xu1.xua.etrp_n_int1               3.92378
+xu3a.xu1.xua.etrp_n_int2               8.79955
+xu3a.xu1.xua.vhyst                     1.96387
+xu3a.xu1.xua.ehyst_int1                1.96387
+xu3a.xu1.xua.ehyst_int2                8.79955
+xu3a.xu1.xua.ntrue                     8.79955
+xu3a.xu1.xua.etrue_int1                8.79955
+xu3a.xu1.xua.nfalse                          0
+xu3a.xu1.xua.efalse_int1                     0
+xu3a.xu1.xua.beta                     0.182458
+xu3a.xu1.xua.ebeta_int1               0.182458
+xu3a.xu1.xua.nfb                     0.0719229
+xu3a.xu1.xua.efb_int1                0.0719229
+xu3a.xu1.xua.curr_out                        0
+xu3a.xu1.xua.nref                      4.72022
+xu3a.xu1.xua.eref_int1                 4.72022
+xu3a.xu1.xua.ndiff                    -4.64829
+xu3a.xu1.xua.ediff_int1               -4.64829
+xu3a.xu1.xua.gcomp_int1                      0
+xu3a.xu1.xua.gstd_int1                       0
+xu3a.xu1.xua.mid                       4.39977
+xu3a.xu1.xua.emid_int1                 4.39977
+xu3a.xu1.xua.narg                     -4.39977
+xu3a.xu1.xua.earg_int1                -4.39977
+xu3a.xu1.na                                  0
+xu3a.xu1.xua.eout_int1                       0
+xu3a.xu1.xua.vtn                     0.0258649
+xu3a.xu1.xua.ev_vt1_int1             0.0258649
+xu3a.xu1.xua.vtp                       8.77368
+xu3a.xu1.xua.ev_vt2_int1               8.77368
+xu3a.xu1.xua.test                      7.91959
+xu3a.xu1.xua.etest_int1                7.91959
+xu3a.xu1.xua.vth_diff                 -2.91203
+xu3a.xu1.xua.evthdiff_int1            -2.91203
+xu3a.xu1.xua.vthp_diff                -5.57171
+xu3a.xu1.xua.evthpdiff_int1           -5.57171
+xu3a.xu1.xua.vthn_diff                -3.83581
+xu3a.xu1.xua.evthndiff_int1           -3.83581
+xu3a.xu1.xua.vtn_diff                0.0621096
+xu3a.xu1.xua.evtndiff_int1           0.0621096
+xu3a.xu1.xua.vtp_diff                 -8.68571
+xu3a.xu1.xua.evtpdiff_int1            -8.68571
+xu3a.xu1.xub.vstd_thr                        3
+xu3a.xu1.xub.estd_thr_int1                   3
+xu3a.xu1.xub.estd_thr_int2             8.79955
+xu3a.xu1.xub.vtrp_p                    5.65968
+xu3a.xu1.xub.etrp_p_int1               5.65968
+xu3a.xu1.xub.etrp_p_int2               8.79955
+xu3a.xu1.xub.vtrp_n                    3.92378
+xu3a.xu1.xub.etrp_n_int1               3.92378
+xu3a.xu1.xub.etrp_n_int2               8.79955
+xu3a.xu1.xub.vhyst                     1.96387
+xu3a.xu1.xub.ehyst_int1                1.96387
+xu3a.xu1.xub.ehyst_int2                8.79955
+xu3a.xu1.xub.ntrue                     8.79955
+xu3a.xu1.xub.etrue_int1                8.79955
+xu3a.xu1.xub.nfalse                          0
+xu3a.xu1.xub.efalse_int1                     0
+xu3a.xu1.xub.beta                     0.182458
+xu3a.xu1.xub.ebeta_int1               0.182458
+xu3a.xu1.xub.nfb                       8.79863
+xu3a.xu1.xub.efb_int1                  8.79863
+xu3a.xu1.xub.curr_out                  8.79955
+xu3a.xu1.xub.nref                      4.72022
+xu3a.xu1.xub.eref_int1                 4.72022
+xu3a.xu1.xub.ndiff                     4.07841
+xu3a.xu1.xub.ediff_int1                4.07841
+xu3a.xu1.xub.gcomp_int1                8.79955
+xu3a.xu1.xub.gstd_int1                       0
+xu3a.xu1.xub.mid                       4.39977
+xu3a.xu1.xub.emid_int1                 4.39977
+xu3a.xu1.xub.narg                      4.39977
+xu3a.xu1.xub.earg_int1                 4.39977
+xu3a.xu1.nb                                  1
+xu3a.xu1.xub.eout_int1                       1
+xu3a.xu1.xub.vtn                     0.0258649
+xu3a.xu1.xub.ev_vt1_int1             0.0258649
+xu3a.xu1.xub.vtp                       8.77368
+xu3a.xu1.xub.ev_vt2_int1               8.77368
+xu3a.xu1.xub.test                      7.91959
+xu3a.xu1.xub.etest_int1                7.91959
+xu3a.xu1.xub.vth_diff                  5.79843
+xu3a.xu1.xub.evthdiff_int1             5.79843
+xu3a.xu1.xub.vthp_diff                 3.13874
+xu3a.xu1.xub.evthpdiff_int1            3.13874
+xu3a.xu1.xub.vthn_diff                 4.87464
+xu3a.xu1.xub.evthndiff_int1            4.87464
+xu3a.xu1.xub.vtn_diff                  8.77256
+xu3a.xu1.xub.evtndiff_int1             8.77256
+xu3a.xu1.xub.vtp_diff                0.0247442
+xu3a.xu1.xub.evtpdiff_int1           0.0247442
+xu3a.xu1.xug.n1                              1
+xu3a.xu1.xug.gand_int1                       0
+xu3a.xu1.xug.gnand_int1                      1
+xu3a.xu1.xug.gor_int1                        0
+xu3a.xu1.xug.gnor_int1                       0
+xu3a.xu1.xug.gxor_int1                       0
+xu3a.xu1.xug.gxnor_int1                      0
+xu3a.xu1.noutg                               1
+xu3a.xu1.xoutpd.ntpdnorm               93.0068
+xu3a.xu1.xoutpd.etpdnorm_int1          93.0068
+xu3a.xu1.xoutpd.etpdnorm_int2          8.79955
+xu3a.xu1.xoutpd.n1                           1
+xu3a.xu1.xoutpd.g1_int1           -1.54039e-22
+xu3a.xu1.xoutpd.n2                           1
+xu3a.xu1.xoutpd.e1_int1                      1
+xu3a.xu1.nouttpd                             1
+xu3a.xu1.xuout.nroh                    10.6473
+xu3a.xu1.xuout.eroh_int1               10.6473
+xu3a.xu1.xuout.eroh_int2               8.79955
+xu3a.xu1.xuout.nrol                    10.6473
+xu3a.xu1.xuout.erol_int1               10.6473
+xu3a.xu1.xuout.erol_int2               8.79955
+xu3a.xu1.xuout.n1                      8.79955
+xu3a.xu1.xuout.e1_int1                 8.79955
+xu3a.xu1.nout_int                      8.79952
+xu3a.xu1.xuout.gout_int1           2.38573e-06
+xu3a.xu1.xicc.gicc_int1                  5e-09
+xu3a.xu1.xicc.gndf                     4.39977
+xu3a.xu1.xicc.egndf_int1               4.39977
+xu3a.xu1.xicc.goutp_int1           5.69169e-09
+xu3a.xu1.nviout                    2.38573e-06
+xu3a.xu1.xicc.goutn_int1           5.69169e-09
+xu3a.xu1.outsw                         8.79952
+safe_or_held_drv                       8.79952
+xu3a.xu1.na1                                 0
+xu3a.xu1.nb1                                 0
+xu3a.xu1.no1                                 0
+xu3b.xu1.xua.vstd_thr                        3
+xu3b.xu1.xua.estd_thr_int1                   3
+xu3b.xu1.xua.estd_thr_int2             8.79955
+xu3b.xu1.xua.vtrp_p                    5.65968
+xu3b.xu1.xua.etrp_p_int1               5.65968
+xu3b.xu1.xua.etrp_p_int2               8.79955
+xu3b.xu1.xua.vtrp_n                    3.92378
+xu3b.xu1.xua.etrp_n_int1               3.92378
+xu3b.xu1.xua.etrp_n_int2               8.79955
+xu3b.xu1.xua.vhyst                     1.96387
+xu3b.xu1.xua.ehyst_int1                1.96387
+xu3b.xu1.xua.ehyst_int2                8.79955
+xu3b.xu1.xua.ntrue                     8.79955
+xu3b.xu1.xua.etrue_int1                8.79955
+xu3b.xu1.xua.nfalse                          0
+xu3b.xu1.xua.efalse_int1                     0
+xu3b.xu1.xua.beta                     0.182458
+xu3b.xu1.xua.ebeta_int1               0.182458
+xu3b.xu1.xua.nfb                       8.62703
+xu3b.xu1.xua.efb_int1                  8.62703
+xu3b.xu1.xua.curr_out                  8.79955
+xu3b.xu1.xua.nref                      4.72022
+xu3b.xu1.xua.eref_int1                 4.72022
+xu3b.xu1.xua.ndiff                     3.90682
+xu3b.xu1.xua.ediff_int1                3.90682
+xu3b.xu1.xua.gcomp_int1                8.79955
+xu3b.xu1.xua.gstd_int1                       0
+xu3b.xu1.xua.mid                       4.39977
+xu3b.xu1.xua.emid_int1                 4.39977
+xu3b.xu1.xua.narg                      4.39977
+xu3b.xu1.xua.earg_int1                 4.39977
+xu3b.xu1.na                                  1
+xu3b.xu1.xua.eout_int1                       1
+xu3b.xu1.xua.vtn                     0.0258649
+xu3b.xu1.xua.ev_vt1_int1             0.0258649
+xu3b.xu1.xua.vtp                       8.77368
+xu3b.xu1.xua.ev_vt2_int1               8.77368
+xu3b.xu1.xua.test                      7.91959
+xu3b.xu1.xua.etest_int1                7.91959
+xu3b.xu1.xua.vth_diff                  5.58853
+xu3b.xu1.xua.evthdiff_int1             5.58853
+xu3b.xu1.xua.vthp_diff                 2.92885
+xu3b.xu1.xua.evthpdiff_int1            2.92885
+xu3b.xu1.xua.vthn_diff                 4.66475
+xu3b.xu1.xua.evthndiff_int1            4.66475
+xu3b.xu1.xua.vtn_diff                  8.56267
+xu3b.xu1.xua.evtndiff_int1             8.56267
+xu3b.xu1.xua.vtp_diff                -0.185152
+xu3b.xu1.xua.evtpdiff_int1           -0.185152
+xu3b.xu1.xub.vstd_thr                        3
+xu3b.xu1.xub.estd_thr_int1                   3
+xu3b.xu1.xub.estd_thr_int2             8.79955
+xu3b.xu1.xub.vtrp_p                    5.65968
+xu3b.xu1.xub.etrp_p_int1               5.65968
+xu3b.xu1.xub.etrp_p_int2               8.79955
+xu3b.xu1.xub.vtrp_n                    3.92378
+xu3b.xu1.xub.etrp_n_int1               3.92378
+xu3b.xu1.xub.etrp_n_int2               8.79955
+xu3b.xu1.xub.vhyst                     1.96387
+xu3b.xu1.xub.ehyst_int1                1.96387
+xu3b.xu1.xub.ehyst_int2                8.79955
+xu3b.xu1.xub.ntrue                     8.79955
+xu3b.xu1.xub.etrue_int1                8.79955
+xu3b.xu1.xub.nfalse                          0
+xu3b.xu1.xub.efalse_int1                     0
+xu3b.xu1.xub.beta                     0.182458
+xu3b.xu1.xub.ebeta_int1               0.182458
+xu3b.xu1.xub.nfb                       8.62703
+xu3b.xu1.xub.efb_int1                  8.62703
+xu3b.xu1.xub.curr_out                  8.79955
+xu3b.xu1.xub.nref                      4.72022
+xu3b.xu1.xub.eref_int1                 4.72022
+xu3b.xu1.xub.ndiff                     3.90682
+xu3b.xu1.xub.ediff_int1                3.90682
+xu3b.xu1.xub.gcomp_int1                8.79955
+xu3b.xu1.xub.gstd_int1                       0
+xu3b.xu1.xub.mid                       4.39977
+xu3b.xu1.xub.emid_int1                 4.39977
+xu3b.xu1.xub.narg                      4.39977
+xu3b.xu1.xub.earg_int1                 4.39977
+xu3b.xu1.nb                                  1
+xu3b.xu1.xub.eout_int1                       1
+xu3b.xu1.xub.vtn                     0.0258649
+xu3b.xu1.xub.ev_vt1_int1             0.0258649
+xu3b.xu1.xub.vtp                       8.77368
+xu3b.xu1.xub.ev_vt2_int1               8.77368
+xu3b.xu1.xub.test                      7.91959
+xu3b.xu1.xub.etest_int1                7.91959
+xu3b.xu1.xub.vth_diff                  5.58853
+xu3b.xu1.xub.evthdiff_int1             5.58853
+xu3b.xu1.xub.vthp_diff                 2.92885
+xu3b.xu1.xub.evthpdiff_int1            2.92885
+xu3b.xu1.xub.vthn_diff                 4.66475
+xu3b.xu1.xub.evthndiff_int1            4.66475
+xu3b.xu1.xub.vtn_diff                  8.56267
+xu3b.xu1.xub.evtndiff_int1             8.56267
+xu3b.xu1.xub.vtp_diff                -0.185152
+xu3b.xu1.xub.evtpdiff_int1           -0.185152
+xu3b.xu1.xug.n1                    2.22045e-16
+xu3b.xu1.xug.gand_int1                       0
+xu3b.xu1.xug.gnand_int1            2.22045e-16
+xu3b.xu1.xug.gor_int1                        0
+xu3b.xu1.xug.gnor_int1                       0
+xu3b.xu1.xug.gxor_int1                       0
+xu3b.xu1.xug.gxnor_int1                      0
+xu3b.xu1.noutg                     2.22045e-16
+xu3b.xu1.xoutpd.ntpdnorm               93.0068
+xu3b.xu1.xoutpd.etpdnorm_int1          93.0068
+xu3b.xu1.xoutpd.etpdnorm_int2          8.79955
+xu3b.xu1.xoutpd.n1                 4.88842e-16
+xu3b.xu1.xoutpd.g1_int1           -2.86858e-22
+xu3b.xu1.xoutpd.n2                           0
+xu3b.xu1.xoutpd.e1_int1                      0
+xu3b.xu1.nouttpd                             0
+xu3b.xu1.xuout.nroh                    10.6473
+xu3b.xu1.xuout.eroh_int1               10.6473
+xu3b.xu1.xuout.eroh_int2               8.79955
+xu3b.xu1.xuout.nrol                    10.6473
+xu3b.xu1.xuout.erol_int1               10.6473
+xu3b.xu1.xuout.erol_int2               8.79955
+xu3b.xu1.xuout.n1                            0
+xu3b.xu1.xuout.e1_int1                       0
+xu3b.xu1.nout_int                            0
+xu3b.xu1.xuout.gout_int1                     0
+xu3b.xu1.xicc.gicc_int1                  5e-09
+xu3b.xu1.xicc.gndf                     4.39977
+xu3b.xu1.xicc.egndf_int1               4.39977
+xu3b.xu1.xicc.goutp_int1                     0
+xu3b.xu1.nviout                              0
+xu3b.xu1.xicc.goutn_int1                     0
+xu3b.xu1.outsw                               0
+set_alarm_drv                                0
+xu3b.xu1.na1                                 0
+xu3b.xu1.nb1                                 0
+xu3b.xu1.no1                                 0
+grace_high                                   0
+xu3c.xu1.xua.vstd_thr                        3
+xu3c.xu1.xua.estd_thr_int1                   3
+xu3c.xu1.xua.estd_thr_int2             8.79955
+xu3c.xu1.xua.vtrp_p                    5.65968
+xu3c.xu1.xua.etrp_p_int1               5.65968
+xu3c.xu1.xua.etrp_p_int2               8.79955
+xu3c.xu1.xua.vtrp_n                    3.92378
+xu3c.xu1.xua.etrp_n_int1               3.92378
+xu3c.xu1.xua.etrp_n_int2               8.79955
+xu3c.xu1.xua.vhyst                     1.96387
+xu3c.xu1.xua.ehyst_int1                1.96387
+xu3c.xu1.xua.ehyst_int2                8.79955
+xu3c.xu1.xua.ntrue                     8.79955
+xu3c.xu1.xua.etrue_int1                8.79955
+xu3c.xu1.xua.nfalse                          0
+xu3c.xu1.xua.efalse_int1                     0
+xu3c.xu1.xua.beta                     0.182458
+xu3c.xu1.xua.ebeta_int1               0.182458
+xu3c.xu1.xua.nfb                             0
+xu3c.xu1.xua.efb_int1                        0
+xu3c.xu1.xua.curr_out                        0
+xu3c.xu1.xua.nref                      4.72022
+xu3c.xu1.xua.eref_int1                 4.72022
+xu3c.xu1.xua.ndiff                    -4.72022
+xu3c.xu1.xua.ediff_int1               -4.72022
+xu3c.xu1.xua.gcomp_int1                      0
+xu3c.xu1.xua.gstd_int1                       0
+xu3c.xu1.xua.mid                       4.39977
+xu3c.xu1.xua.emid_int1                 4.39977
+xu3c.xu1.xua.narg                     -4.39977
+xu3c.xu1.xua.earg_int1                -4.39977
+xu3c.xu1.na                                  0
+xu3c.xu1.xua.eout_int1                       0
+xu3c.xu1.xua.vtn                     0.0258649
+xu3c.xu1.xua.ev_vt1_int1             0.0258649
+xu3c.xu1.xua.vtp                       8.77368
+xu3c.xu1.xua.ev_vt2_int1               8.77368
+xu3c.xu1.xua.test                      7.91959
+xu3c.xu1.xua.etest_int1                7.91959
+xu3c.xu1.xua.vth_diff                       -3
+xu3c.xu1.xua.evthdiff_int1                  -3
+xu3c.xu1.xua.vthp_diff                -5.65968
+xu3c.xu1.xua.evthpdiff_int1           -5.65968
+xu3c.xu1.xua.vthn_diff                -3.92378
+xu3c.xu1.xua.evthndiff_int1           -3.92378
+xu3c.xu1.xua.vtn_diff               -0.0258649
+xu3c.xu1.xua.evtndiff_int1          -0.0258649
+xu3c.xu1.xua.vtp_diff                 -8.77368
+xu3c.xu1.xua.evtpdiff_int1            -8.77368
+xu3c.xu1.xub.vstd_thr                        3
+xu3c.xu1.xub.estd_thr_int1                   3
+xu3c.xu1.xub.estd_thr_int2             8.79955
+xu3c.xu1.xub.vtrp_p                    5.65968
+xu3c.xu1.xub.etrp_p_int1               5.65968
+xu3c.xu1.xub.etrp_p_int2               8.79955
+xu3c.xu1.xub.vtrp_n                    3.92378
+xu3c.xu1.xub.etrp_n_int1               3.92378
+xu3c.xu1.xub.etrp_n_int2               8.79955
+xu3c.xu1.xub.vhyst                     1.96387
+xu3c.xu1.xub.ehyst_int1                1.96387
+xu3c.xu1.xub.ehyst_int2                8.79955
+xu3c.xu1.xub.ntrue                     8.79955
+xu3c.xu1.xub.etrue_int1                8.79955
+xu3c.xu1.xub.nfalse                          0
+xu3c.xu1.xub.efalse_int1                     0
+xu3c.xu1.xub.beta                     0.182458
+xu3c.xu1.xub.ebeta_int1               0.182458
+xu3c.xu1.xub.nfb                             0
+xu3c.xu1.xub.efb_int1                        0
+xu3c.xu1.xub.curr_out                        0
+xu3c.xu1.xub.nref                      4.72022
+xu3c.xu1.xub.eref_int1                 4.72022
+xu3c.xu1.xub.ndiff                    -4.72022
+xu3c.xu1.xub.ediff_int1               -4.72022
+xu3c.xu1.xub.gcomp_int1                      0
+xu3c.xu1.xub.gstd_int1                       0
+xu3c.xu1.xub.mid                       4.39977
+xu3c.xu1.xub.emid_int1                 4.39977
+xu3c.xu1.xub.narg                     -4.39977
+xu3c.xu1.xub.earg_int1                -4.39977
+xu3c.xu1.nb                                  0
+xu3c.xu1.xub.eout_int1                       0
+xu3c.xu1.xub.vtn                     0.0258649
+xu3c.xu1.xub.ev_vt1_int1             0.0258649
+xu3c.xu1.xub.vtp                       8.77368
+xu3c.xu1.xub.ev_vt2_int1               8.77368
+xu3c.xu1.xub.test                      7.91959
+xu3c.xu1.xub.etest_int1                7.91959
+xu3c.xu1.xub.vth_diff                       -3
+xu3c.xu1.xub.evthdiff_int1                  -3
+xu3c.xu1.xub.vthp_diff                -5.65968
+xu3c.xu1.xub.evthpdiff_int1           -5.65968
+xu3c.xu1.xub.vthn_diff                -3.92378
+xu3c.xu1.xub.evthndiff_int1           -3.92378
+xu3c.xu1.xub.vtn_diff               -0.0258649
+xu3c.xu1.xub.evtndiff_int1          -0.0258649
+xu3c.xu1.xub.vtp_diff                 -8.77368
+xu3c.xu1.xub.evtpdiff_int1            -8.77368
+xu3c.xu1.xug.n1                              1
+xu3c.xu1.xug.gand_int1                       0
+xu3c.xu1.xug.gnand_int1                      1
+xu3c.xu1.xug.gor_int1                        0
+xu3c.xu1.xug.gnor_int1                       0
+xu3c.xu1.xug.gxor_int1                       0
+xu3c.xu1.xug.gxnor_int1                      0
+xu3c.xu1.noutg                               1
+xu3c.xu1.xoutpd.ntpdnorm               93.0068
+xu3c.xu1.xoutpd.etpdnorm_int1          93.0068
+xu3c.xu1.xoutpd.etpdnorm_int2          8.79955
+xu3c.xu1.xoutpd.n1                           1
+xu3c.xu1.xoutpd.g1_int1            1.69408e-22
+xu3c.xu1.xoutpd.n2                           1
+xu3c.xu1.xoutpd.e1_int1                      1
+xu3c.xu1.nouttpd                             1
+xu3c.xu1.xuout.nroh                    10.6473
+xu3c.xu1.xuout.eroh_int1               10.6473
+xu3c.xu1.xuout.eroh_int2               8.79955
+xu3c.xu1.xuout.nrol                    10.6473
+xu3c.xu1.xuout.erol_int1               10.6473
+xu3c.xu1.xuout.erol_int2               8.79955
+xu3c.xu1.xuout.n1                      8.79955
+xu3c.xu1.xuout.e1_int1                 8.79955
+xu3c.xu1.nout_int                      8.79951
+xu3c.xu1.xuout.gout_int1           3.60764e-06
+xu3c.xu1.xicc.gicc_int1                  5e-09
+xu3c.xu1.xicc.gndf                     4.39977
+xu3c.xu1.xicc.egndf_int1               4.39977
+xu3c.xu1.xicc.goutp_int1            1.3015e-08
+xu3c.xu1.nviout                    3.60764e-06
+xu3c.xu1.xicc.goutn_int1            1.3015e-08
+xu3c.xu1.outsw                         8.79951
+reset_n_drv                            8.79951
+xu3c.xu1.na1                                 0
+xu3c.xu1.nb1                                 0
+xu3c.xu1.no1                                 0
+xu3d.xu1.xua.vstd_thr                        3
+xu3d.xu1.xua.estd_thr_int1                   3
+xu3d.xu1.xua.estd_thr_int2             8.79955
+xu3d.xu1.xua.vtrp_p                    5.65968
+xu3d.xu1.xua.etrp_p_int1               5.65968
+xu3d.xu1.xua.etrp_p_int2               8.79955
+xu3d.xu1.xua.vtrp_n                    3.92378
+xu3d.xu1.xua.etrp_n_int1               3.92378
+xu3d.xu1.xua.etrp_n_int2               8.79955
+xu3d.xu1.xua.vhyst                     1.96387
+xu3d.xu1.xua.ehyst_int1                1.96387
+xu3d.xu1.xua.ehyst_int2                8.79955
+xu3d.xu1.xua.ntrue                     8.79955
+xu3d.xu1.xua.etrue_int1                8.79955
+xu3d.xu1.xua.nfalse                          0
+xu3d.xu1.xua.efalse_int1                     0
+xu3d.xu1.xua.beta                     0.182458
+xu3d.xu1.xua.ebeta_int1               0.182458
+xu3d.xu1.xua.nfb                       8.62673
+xu3d.xu1.xua.efb_int1                  8.62673
+xu3d.xu1.xua.curr_out                  8.79955
+xu3d.xu1.xua.nref                      4.72022
+xu3d.xu1.xua.eref_int1                 4.72022
+xu3d.xu1.xua.ndiff                     3.90651
+xu3d.xu1.xua.ediff_int1                3.90651
+xu3d.xu1.xua.gcomp_int1                8.79955
+xu3d.xu1.xua.gstd_int1                       0
+xu3d.xu1.xua.mid                       4.39977
+xu3d.xu1.xua.emid_int1                 4.39977
+xu3d.xu1.xua.narg                      4.39977
+xu3d.xu1.xua.earg_int1                 4.39977
+xu3d.xu1.na                                  1
+xu3d.xu1.xua.eout_int1                       1
+xu3d.xu1.xua.vtn                     0.0258649
+xu3d.xu1.xua.ev_vt1_int1             0.0258649
+xu3d.xu1.xua.vtp                       8.77368
+xu3d.xu1.xua.ev_vt2_int1               8.77368
+xu3d.xu1.xua.test                      7.91959
+xu3d.xu1.xua.etest_int1                7.91959
+xu3d.xu1.xua.vth_diff                  5.58816
+xu3d.xu1.xua.evthdiff_int1             5.58816
+xu3d.xu1.xua.vthp_diff                 2.92847
+xu3d.xu1.xua.evthpdiff_int1            2.92847
+xu3d.xu1.xua.vthn_diff                 4.66438
+xu3d.xu1.xua.evthndiff_int1            4.66438
+xu3d.xu1.xua.vtn_diff                  8.56229
+xu3d.xu1.xua.evtndiff_int1             8.56229
+xu3d.xu1.xua.vtp_diff                -0.185525
+xu3d.xu1.xua.evtpdiff_int1           -0.185525
+xu3d.xu1.xub.vstd_thr                        3
+xu3d.xu1.xub.estd_thr_int1                   3
+xu3d.xu1.xub.estd_thr_int2             8.79955
+xu3d.xu1.xub.vtrp_p                    5.65968
+xu3d.xu1.xub.etrp_p_int1               5.65968
+xu3d.xu1.xub.etrp_p_int2               8.79955
+xu3d.xu1.xub.vtrp_n                    3.92378
+xu3d.xu1.xub.etrp_n_int1               3.92378
+xu3d.xu1.xub.etrp_n_int2               8.79955
+xu3d.xu1.xub.vhyst                     1.96387
+xu3d.xu1.xub.ehyst_int1                1.96387
+xu3d.xu1.xub.ehyst_int2                8.79955
+xu3d.xu1.xub.ntrue                     8.79955
+xu3d.xu1.xub.etrue_int1                8.79955
+xu3d.xu1.xub.nfalse                          0
+xu3d.xu1.xub.efalse_int1                     0
+xu3d.xu1.xub.beta                     0.182458
+xu3d.xu1.xub.ebeta_int1               0.182458
+xu3d.xu1.xub.nfb                       8.62673
+xu3d.xu1.xub.efb_int1                  8.62673
+xu3d.xu1.xub.curr_out                  8.79955
+xu3d.xu1.xub.nref                      4.72022
+xu3d.xu1.xub.eref_int1                 4.72022
+xu3d.xu1.xub.ndiff                     3.90651
+xu3d.xu1.xub.ediff_int1                3.90651
+xu3d.xu1.xub.gcomp_int1                8.79955
+xu3d.xu1.xub.gstd_int1                       0
+xu3d.xu1.xub.mid                       4.39977
+xu3d.xu1.xub.emid_int1                 4.39977
+xu3d.xu1.xub.narg                      4.39977
+xu3d.xu1.xub.earg_int1                 4.39977
+xu3d.xu1.nb                                  1
+xu3d.xu1.xub.eout_int1                       1
+xu3d.xu1.xub.vtn                     0.0258649
+xu3d.xu1.xub.ev_vt1_int1             0.0258649
+xu3d.xu1.xub.vtp                       8.77368
+xu3d.xu1.xub.ev_vt2_int1               8.77368
+xu3d.xu1.xub.test                      7.91959
+xu3d.xu1.xub.etest_int1                7.91959
+xu3d.xu1.xub.vth_diff                  5.58816
+xu3d.xu1.xub.evthdiff_int1             5.58816
+xu3d.xu1.xub.vthp_diff                 2.92847
+xu3d.xu1.xub.evthpdiff_int1            2.92847
+xu3d.xu1.xub.vthn_diff                 4.66438
+xu3d.xu1.xub.evthndiff_int1            4.66438
+xu3d.xu1.xub.vtn_diff                  8.56229
+xu3d.xu1.xub.evtndiff_int1             8.56229
+xu3d.xu1.xub.vtp_diff                -0.185525
+xu3d.xu1.xub.evtpdiff_int1           -0.185525
+xu3d.xu1.xug.n1                    2.22045e-16
+xu3d.xu1.xug.gand_int1                       0
+xu3d.xu1.xug.gnand_int1            2.22045e-16
+xu3d.xu1.xug.gor_int1                        0
+xu3d.xu1.xug.gnor_int1                       0
+xu3d.xu1.xug.gxor_int1                       0
+xu3d.xu1.xug.gxnor_int1                      0
+xu3d.xu1.noutg                     2.22045e-16
+xu3d.xu1.xoutpd.ntpdnorm               93.0068
+xu3d.xu1.xoutpd.etpdnorm_int1          93.0068
+xu3d.xu1.xoutpd.etpdnorm_int2          8.79955
+xu3d.xu1.xoutpd.n1                 4.88842e-16
+xu3d.xu1.xoutpd.g1_int1           -2.86858e-22
+xu3d.xu1.xoutpd.n2                           0
+xu3d.xu1.xoutpd.e1_int1                      0
+xu3d.xu1.nouttpd                             0
+xu3d.xu1.xuout.nroh                    10.6473
+xu3d.xu1.xuout.eroh_int1               10.6473
+xu3d.xu1.xuout.eroh_int2               8.79955
+xu3d.xu1.xuout.nrol                    10.6473
+xu3d.xu1.xuout.erol_int1               10.6473
+xu3d.xu1.xuout.erol_int2               8.79955
+xu3d.xu1.xuout.n1                            0
+xu3d.xu1.xuout.e1_int1                       0
+xu3d.xu1.nout_int                            0
+xu3d.xu1.xuout.gout_int1                     0
+xu3d.xu1.xicc.gicc_int1                  5e-09
+xu3d.xu1.xicc.gndf                     4.39977
+xu3d.xu1.xicc.egndf_int1               4.39977
+xu3d.xu1.xicc.goutp_int1                     0
+xu3d.xu1.nviout                              0
+xu3d.xu1.xicc.goutn_int1                     0
+xu3d.xu1.outsw                               0
+reset_active_drv                             0
+xu3d.xu1.na1                                 0
+xu3d.xu1.nb1                                 0
+xu3d.xu1.no1                                 0
+set_alarm                                    0
+reset_active                                 0
+xu1a.aq                                      0
+xu1a.aqb                                     1
+xu1a.qdriver                                 0
+xu1a.qbdriver                          8.79955
+xu1b.aq                                      0
+xu1b.aqb                                     1
+xu1b.qdriver                                 0
+xu1b.qbdriver                          8.79955
+unconnected__u1b_q_pad13_                    0
+unconnected__u1b___q__pad12_           8.79955
+xu2.mid                                2.93318
+xu2.set1                                     0
+xu2.reset1                                   1
+xu2.aq                                       0
+xu2.raw                                      0
+xu2.ctl                                      1
+xu4.mid                                2.93318
+xu4.set1                                     0
+xu4.reset1                                   0
+xu4.aq                                       0
+xu4.raw                                      0
+xu4.ctl                                      1
+b.xu4.bdc#branch                             0
+b.xu4.boutput#branch                         0
+b.xu4.breset#branch                          0
+b.xu4.bset#branch                            0
+b.xu2.bdc#branch                             0
+b.xu2.boutput#branch                8.7165e-12
+b.xu2.breset#branch                          0
+b.xu2.bset#branch                            0
+b.xu1b.bqb#branch                 -5.96721e-19
+b.xu1b.bq#branch                             0
+b.xu1a.bqb#branch                 -0.000710795
+b.xu1a.bq#branch                   7.71562e-12
+b.xu3d.xu1.xicc.bgoutn#branch                0
+b.xu3d.xu1.xicc.bgoutp#branch                0
+b.xu3d.xu1.xicc.begndf#branch                0
+b.xu3d.xu1.xicc.bgicc#branch                 0
+b.xu3d.xu1.xuout.bgout#branch                0
+b.xu3d.xu1.xuout.be1#branch                  0
+b.xu3d.xu1.xuout.berol#branch                0
+b.xu3d.xu1.xuout.beroh#branch                0
+b.xu3d.xu1.xoutpd.be1#branch                 0
+b.xu3d.xu1.xoutpd.bg1#branch                 0
+b.xu3d.xu1.xoutpd.betpdnorm#branch               0
+b.xu3d.xu1.xug.bgxnor#branch                 0
+b.xu3d.xu1.xug.bgxor#branch                  0
+b.xu3d.xu1.xug.bgnor#branch                  0
+b.xu3d.xu1.xug.bgor#branch                   0
+b.xu3d.xu1.xug.bgnand#branch                 0
+b.xu3d.xu1.xug.bgand#branch                  0
+b.xu3d.xu1.xub.bevtpdiff#branch               0
+b.xu3d.xu1.xub.bevtndiff#branch               0
+b.xu3d.xu1.xub.bevthndiff#branch               0
+b.xu3d.xu1.xub.bevthpdiff#branch               0
+b.xu3d.xu1.xub.bevthdiff#branch               0
+b.xu3d.xu1.xub.betest#branch                 0
+b.xu3d.xu1.xub.bev_vt2#branch                0
+b.xu3d.xu1.xub.bev_vt1#branch                0
+b.xu3d.xu1.xub.beout#branch                  0
+b.xu3d.xu1.xub.bearg#branch                  0
+b.xu3d.xu1.xub.bemid#branch                  0
+b.xu3d.xu1.xub.bgstd#branch                  0
+b.xu3d.xu1.xub.bgcomp#branch                 0
+b.xu3d.xu1.xub.bediff#branch                 0
+b.xu3d.xu1.xub.beref#branch                  0
+b.xu3d.xu1.xub.befb#branch                   0
+b.xu3d.xu1.xub.bebeta#branch                 0
+b.xu3d.xu1.xub.befalse#branch                0
+b.xu3d.xu1.xub.betrue#branch                 0
+b.xu3d.xu1.xub.behyst#branch                 0
+b.xu3d.xu1.xub.betrp_n#branch                0
+b.xu3d.xu1.xub.betrp_p#branch                0
+b.xu3d.xu1.xub.bestd_thr#branch               0
+b.xu3d.xu1.xua.bevtpdiff#branch               0
+b.xu3d.xu1.xua.bevtndiff#branch               0
+b.xu3d.xu1.xua.bevthndiff#branch               0
+b.xu3d.xu1.xua.bevthpdiff#branch               0
+b.xu3d.xu1.xua.bevthdiff#branch               0
+b.xu3d.xu1.xua.betest#branch                 0
+b.xu3d.xu1.xua.bev_vt2#branch                0
+b.xu3d.xu1.xua.bev_vt1#branch                0
+b.xu3d.xu1.xua.beout#branch                  0
+b.xu3d.xu1.xua.bearg#branch                  0
+b.xu3d.xu1.xua.bemid#branch                  0
+b.xu3d.xu1.xua.bgstd#branch                  0
+b.xu3d.xu1.xua.bgcomp#branch                 0
+b.xu3d.xu1.xua.bediff#branch                 0
+b.xu3d.xu1.xua.beref#branch                  0
+b.xu3d.xu1.xua.befb#branch                   0
+b.xu3d.xu1.xua.bebeta#branch                 0
+b.xu3d.xu1.xua.befalse#branch                0
+b.xu3d.xu1.xua.betrue#branch                 0
+b.xu3d.xu1.xua.behyst#branch                 0
+b.xu3d.xu1.xua.betrp_n#branch                0
+b.xu3d.xu1.xua.betrp_p#branch                0
+b.xu3d.xu1.xua.bestd_thr#branch               0
+b.xu3c.xu1.xicc.bgoutn#branch                0
+b.xu3c.xu1.xicc.bgoutp#branch                0
+b.xu3c.xu1.xicc.begndf#branch                0
+b.xu3c.xu1.xicc.bgicc#branch                 0
+b.xu3c.xu1.xuout.bgout#branch                0
+b.xu3c.xu1.xuout.be1#branch                  0
+b.xu3c.xu1.xuout.berol#branch                0
+b.xu3c.xu1.xuout.beroh#branch                0
+b.xu3c.xu1.xoutpd.be1#branch                 0
+b.xu3c.xu1.xoutpd.bg1#branch                 0
+b.xu3c.xu1.xoutpd.betpdnorm#branch               0
+b.xu3c.xu1.xug.bgxnor#branch                 0
+b.xu3c.xu1.xug.bgxor#branch                  0
+b.xu3c.xu1.xug.bgnor#branch                  0
+b.xu3c.xu1.xug.bgor#branch                   0
+b.xu3c.xu1.xug.bgnand#branch                 0
+b.xu3c.xu1.xug.bgand#branch                  0
+b.xu3c.xu1.xub.bevtpdiff#branch               0
+b.xu3c.xu1.xub.bevtndiff#branch               0
+b.xu3c.xu1.xub.bevthndiff#branch               0
+b.xu3c.xu1.xub.bevthpdiff#branch               0
+b.xu3c.xu1.xub.bevthdiff#branch               0
+b.xu3c.xu1.xub.betest#branch                 0
+b.xu3c.xu1.xub.bev_vt2#branch                0
+b.xu3c.xu1.xub.bev_vt1#branch                0
+b.xu3c.xu1.xub.beout#branch                  0
+b.xu3c.xu1.xub.bearg#branch                  0
+b.xu3c.xu1.xub.bemid#branch                  0
+b.xu3c.xu1.xub.bgstd#branch                  0
+b.xu3c.xu1.xub.bgcomp#branch                 0
+b.xu3c.xu1.xub.bediff#branch                 0
+b.xu3c.xu1.xub.beref#branch                  0
+b.xu3c.xu1.xub.befb#branch                   0
+b.xu3c.xu1.xub.bebeta#branch                 0
+b.xu3c.xu1.xub.befalse#branch                0
+b.xu3c.xu1.xub.betrue#branch                 0
+b.xu3c.xu1.xub.behyst#branch                 0
+b.xu3c.xu1.xub.betrp_n#branch                0
+b.xu3c.xu1.xub.betrp_p#branch                0
+b.xu3c.xu1.xub.bestd_thr#branch               0
+b.xu3c.xu1.xua.bevtpdiff#branch               0
+b.xu3c.xu1.xua.bevtndiff#branch               0
+b.xu3c.xu1.xua.bevthndiff#branch               0
+b.xu3c.xu1.xua.bevthpdiff#branch               0
+b.xu3c.xu1.xua.bevthdiff#branch               0
+b.xu3c.xu1.xua.betest#branch                 0
+b.xu3c.xu1.xua.bev_vt2#branch                0
+b.xu3c.xu1.xua.bev_vt1#branch                0
+b.xu3c.xu1.xua.beout#branch                  0
+b.xu3c.xu1.xua.bearg#branch                  0
+b.xu3c.xu1.xua.bemid#branch                  0
+b.xu3c.xu1.xua.bgstd#branch                  0
+b.xu3c.xu1.xua.bgcomp#branch                 0
+b.xu3c.xu1.xua.bediff#branch                 0
+b.xu3c.xu1.xua.beref#branch                  0
+b.xu3c.xu1.xua.befb#branch                   0
+b.xu3c.xu1.xua.bebeta#branch                 0
+b.xu3c.xu1.xua.befalse#branch                0
+b.xu3c.xu1.xua.betrue#branch                 0
+b.xu3c.xu1.xua.behyst#branch                 0
+b.xu3c.xu1.xua.betrp_n#branch                0
+b.xu3c.xu1.xua.betrp_p#branch                0
+b.xu3c.xu1.xua.bestd_thr#branch               0
+b.xu3b.xu1.xicc.bgoutn#branch                0
+b.xu3b.xu1.xicc.bgoutp#branch                0
+b.xu3b.xu1.xicc.begndf#branch                0
+b.xu3b.xu1.xicc.bgicc#branch                 0
+b.xu3b.xu1.xuout.bgout#branch                0
+b.xu3b.xu1.xuout.be1#branch                  0
+b.xu3b.xu1.xuout.berol#branch                0
+b.xu3b.xu1.xuout.beroh#branch                0
+b.xu3b.xu1.xoutpd.be1#branch                 0
+b.xu3b.xu1.xoutpd.bg1#branch                 0
+b.xu3b.xu1.xoutpd.betpdnorm#branch               0
+b.xu3b.xu1.xug.bgxnor#branch                 0
+b.xu3b.xu1.xug.bgxor#branch                  0
+b.xu3b.xu1.xug.bgnor#branch                  0
+b.xu3b.xu1.xug.bgor#branch                   0
+b.xu3b.xu1.xug.bgnand#branch                 0
+b.xu3b.xu1.xug.bgand#branch                  0
+b.xu3b.xu1.xub.bevtpdiff#branch               0
+b.xu3b.xu1.xub.bevtndiff#branch               0
+b.xu3b.xu1.xub.bevthndiff#branch               0
+b.xu3b.xu1.xub.bevthpdiff#branch               0
+b.xu3b.xu1.xub.bevthdiff#branch               0
+b.xu3b.xu1.xub.betest#branch                 0
+b.xu3b.xu1.xub.bev_vt2#branch                0
+b.xu3b.xu1.xub.bev_vt1#branch                0
+b.xu3b.xu1.xub.beout#branch                  0
+b.xu3b.xu1.xub.bearg#branch                  0
+b.xu3b.xu1.xub.bemid#branch                  0
+b.xu3b.xu1.xub.bgstd#branch                  0
+b.xu3b.xu1.xub.bgcomp#branch                 0
+b.xu3b.xu1.xub.bediff#branch                 0
+b.xu3b.xu1.xub.beref#branch                  0
+b.xu3b.xu1.xub.befb#branch                   0
+b.xu3b.xu1.xub.bebeta#branch                 0
+b.xu3b.xu1.xub.befalse#branch                0
+b.xu3b.xu1.xub.betrue#branch                 0
+b.xu3b.xu1.xub.behyst#branch                 0
+b.xu3b.xu1.xub.betrp_n#branch                0
+b.xu3b.xu1.xub.betrp_p#branch                0
+b.xu3b.xu1.xub.bestd_thr#branch               0
+b.xu3b.xu1.xua.bevtpdiff#branch               0
+b.xu3b.xu1.xua.bevtndiff#branch               0
+b.xu3b.xu1.xua.bevthndiff#branch               0
+b.xu3b.xu1.xua.bevthpdiff#branch               0
+b.xu3b.xu1.xua.bevthdiff#branch               0
+b.xu3b.xu1.xua.betest#branch                 0
+b.xu3b.xu1.xua.bev_vt2#branch                0
+b.xu3b.xu1.xua.bev_vt1#branch                0
+b.xu3b.xu1.xua.beout#branch                  0
+b.xu3b.xu1.xua.bearg#branch                  0
+b.xu3b.xu1.xua.bemid#branch                  0
+b.xu3b.xu1.xua.bgstd#branch                  0
+b.xu3b.xu1.xua.bgcomp#branch                 0
+b.xu3b.xu1.xua.bediff#branch                 0
+b.xu3b.xu1.xua.beref#branch                  0
+b.xu3b.xu1.xua.befb#branch                   0
+b.xu3b.xu1.xua.bebeta#branch                 0
+b.xu3b.xu1.xua.befalse#branch                0
+b.xu3b.xu1.xua.betrue#branch                 0
+b.xu3b.xu1.xua.behyst#branch                 0
+b.xu3b.xu1.xua.betrp_n#branch                0
+b.xu3b.xu1.xua.betrp_p#branch                0
+b.xu3b.xu1.xua.bestd_thr#branch               0
+b.xu3a.xu1.xicc.bgoutn#branch                0
+b.xu3a.xu1.xicc.bgoutp#branch                0
+b.xu3a.xu1.xicc.begndf#branch                0
+b.xu3a.xu1.xicc.bgicc#branch                 0
+b.xu3a.xu1.xuout.bgout#branch                0
+b.xu3a.xu1.xuout.be1#branch                  0
+b.xu3a.xu1.xuout.berol#branch                0
+b.xu3a.xu1.xuout.beroh#branch                0
+b.xu3a.xu1.xoutpd.be1#branch                 0
+b.xu3a.xu1.xoutpd.bg1#branch                 0
+b.xu3a.xu1.xoutpd.betpdnorm#branch               0
+b.xu3a.xu1.xug.bgxnor#branch                 0
+b.xu3a.xu1.xug.bgxor#branch                  0
+b.xu3a.xu1.xug.bgnor#branch                  0
+b.xu3a.xu1.xug.bgor#branch                   0
+b.xu3a.xu1.xug.bgnand#branch                 0
+b.xu3a.xu1.xug.bgand#branch                  0
+b.xu3a.xu1.xub.bevtpdiff#branch               0
+b.xu3a.xu1.xub.bevtndiff#branch               0
+b.xu3a.xu1.xub.bevthndiff#branch               0
+b.xu3a.xu1.xub.bevthpdiff#branch               0
+b.xu3a.xu1.xub.bevthdiff#branch               0
+b.xu3a.xu1.xub.betest#branch                 0
+b.xu3a.xu1.xub.bev_vt2#branch                0
+b.xu3a.xu1.xub.bev_vt1#branch                0
+b.xu3a.xu1.xub.beout#branch                  0
+b.xu3a.xu1.xub.bearg#branch                  0
+b.xu3a.xu1.xub.bemid#branch                  0
+b.xu3a.xu1.xub.bgstd#branch                  0
+b.xu3a.xu1.xub.bgcomp#branch                 0
+b.xu3a.xu1.xub.bediff#branch                 0
+b.xu3a.xu1.xub.beref#branch                  0
+b.xu3a.xu1.xub.befb#branch                   0
+b.xu3a.xu1.xub.bebeta#branch                 0
+b.xu3a.xu1.xub.befalse#branch                0
+b.xu3a.xu1.xub.betrue#branch                 0
+b.xu3a.xu1.xub.behyst#branch                 0
+b.xu3a.xu1.xub.betrp_n#branch                0
+b.xu3a.xu1.xub.betrp_p#branch                0
+b.xu3a.xu1.xub.bestd_thr#branch               0
+b.xu3a.xu1.xua.bevtpdiff#branch               0
+b.xu3a.xu1.xua.bevtndiff#branch               0
+b.xu3a.xu1.xua.bevthndiff#branch               0
+b.xu3a.xu1.xua.bevthpdiff#branch               0
+b.xu3a.xu1.xua.bevthdiff#branch               0
+b.xu3a.xu1.xua.betest#branch                 0
+b.xu3a.xu1.xua.bev_vt2#branch                0
+b.xu3a.xu1.xua.bev_vt1#branch                0
+b.xu3a.xu1.xua.beout#branch                  0
+b.xu3a.xu1.xua.bearg#branch                  0
+b.xu3a.xu1.xua.bemid#branch                  0
+b.xu3a.xu1.xua.bgstd#branch                  0
+b.xu3a.xu1.xua.bgcomp#branch                 0
+b.xu3a.xu1.xua.bediff#branch                 0
+b.xu3a.xu1.xua.beref#branch                  0
+b.xu3a.xu1.xua.befb#branch                   0
+b.xu3a.xu1.xua.bebeta#branch                 0
+b.xu3a.xu1.xua.befalse#branch                0
+b.xu3a.xu1.xua.betrue#branch                 0
+b.xu3a.xu1.xua.behyst#branch                 0
+b.xu3a.xu1.xua.betrp_n#branch                0
+b.xu3a.xu1.xua.betrp_p#branch                0
+b.xu3a.xu1.xua.bestd_thr#branch               0
+h.xu3d.xu1.h1#branch                         0
+v.xu3d.xu1.viout#branch                      0
+h.xu3c.xu1.h1#branch                         0
+v.xu3c.xu1.viout#branch            3.60764e-06
+h.xu3b.xu1.h1#branch                         0
+v.xu3b.xu1.viout#branch                      0
+h.xu3a.xu1.h1#branch                         0
+v.xu3a.xu1.viout#branch            2.38573e-06
+e.xu3d.xu1.xicc.egndf#branch                 0
+e.xu3d.xu1.xuout.e1#branch                   0
+e.xu3d.xu1.xuout.erol#branch                 0
+e.xu3d.xu1.xuout.eroh#branch                 0
+e.xu3d.xu1.xoutpd.eout#branch                0
+e.xu3d.xu1.xoutpd.e1#branch                  0
+e.xu3d.xu1.xoutpd.etpdnorm#branch               0
+e.xu3d.xu1.xug.eout#branch         2.86885e-22
+e.xu3d.xu1.xub.evtpdiff#branch               0
+e.xu3d.xu1.xub.evtndiff#branch               0
+e.xu3d.xu1.xub.evthndiff#branch               0
+e.xu3d.xu1.xub.evthpdiff#branch               0
+e.xu3d.xu1.xub.evthdiff#branch               0
+e.xu3d.xu1.xub.etest#branch                  0
+e.xu3d.xu1.xub.ev_vt2#branch                 0
+e.xu3d.xu1.xub.ev_vt1#branch                 0
+e.xu3d.xu1.xub.eout#branch                   0
+e.xu3d.xu1.xub.earg#branch                   0
+e.xu3d.xu1.xub.emid#branch                   0
+e.xu3d.xu1.xub.ediff#branch                  0
+e.xu3d.xu1.xub.eref#branch                   0
+e.xu3d.xu1.xub.efb#branch                    0
+e.xu3d.xu1.xub.ebeta#branch                  0
+e.xu3d.xu1.xub.efalse#branch                 0
+e.xu3d.xu1.xub.etrue#branch                  0
+e.xu3d.xu1.xub.ehyst#branch                  0
+e.xu3d.xu1.xub.etrp_n#branch                 0
+e.xu3d.xu1.xub.etrp_p#branch                 0
+e.xu3d.xu1.xub.estd_thr#branch               0
+e.xu3d.xu1.xua.evtpdiff#branch               0
+e.xu3d.xu1.xua.evtndiff#branch               0
+e.xu3d.xu1.xua.evthndiff#branch               0
+e.xu3d.xu1.xua.evthpdiff#branch               0
+e.xu3d.xu1.xua.evthdiff#branch               0
+e.xu3d.xu1.xua.etest#branch                  0
+e.xu3d.xu1.xua.ev_vt2#branch                 0
+e.xu3d.xu1.xua.ev_vt1#branch                 0
+e.xu3d.xu1.xua.eout#branch                   0
+e.xu3d.xu1.xua.earg#branch                   0
+e.xu3d.xu1.xua.emid#branch                   0
+e.xu3d.xu1.xua.ediff#branch                  0
+e.xu3d.xu1.xua.eref#branch                   0
+e.xu3d.xu1.xua.efb#branch                    0
+e.xu3d.xu1.xua.ebeta#branch                  0
+e.xu3d.xu1.xua.efalse#branch                 0
+e.xu3d.xu1.xua.etrue#branch                  0
+e.xu3d.xu1.xua.ehyst#branch                  0
+e.xu3d.xu1.xua.etrp_n#branch                 0
+e.xu3d.xu1.xua.etrp_p#branch                 0
+e.xu3d.xu1.xua.estd_thr#branch               0
+e.xu3c.xu1.xicc.egndf#branch                 0
+e.xu3c.xu1.xuout.e1#branch        -3.60764e-06
+e.xu3c.xu1.xuout.erol#branch                 0
+e.xu3c.xu1.xuout.eroh#branch                 0
+e.xu3c.xu1.xoutpd.eout#branch                0
+e.xu3c.xu1.xoutpd.e1#branch                  0
+e.xu3c.xu1.xoutpd.etpdnorm#branch               0
+e.xu3c.xu1.xug.eout#branch        -1.69404e-22
+e.xu3c.xu1.xub.evtpdiff#branch               0
+e.xu3c.xu1.xub.evtndiff#branch               0
+e.xu3c.xu1.xub.evthndiff#branch               0
+e.xu3c.xu1.xub.evthpdiff#branch               0
+e.xu3c.xu1.xub.evthdiff#branch               0
+e.xu3c.xu1.xub.etest#branch                  0
+e.xu3c.xu1.xub.ev_vt2#branch                 0
+e.xu3c.xu1.xub.ev_vt1#branch                 0
+e.xu3c.xu1.xub.eout#branch                   0
+e.xu3c.xu1.xub.earg#branch                   0
+e.xu3c.xu1.xub.emid#branch                   0
+e.xu3c.xu1.xub.ediff#branch                  0
+e.xu3c.xu1.xub.eref#branch                   0
+e.xu3c.xu1.xub.efb#branch                    0
+e.xu3c.xu1.xub.ebeta#branch                  0
+e.xu3c.xu1.xub.efalse#branch                 0
+e.xu3c.xu1.xub.etrue#branch                  0
+e.xu3c.xu1.xub.ehyst#branch                  0
+e.xu3c.xu1.xub.etrp_n#branch                 0
+e.xu3c.xu1.xub.etrp_p#branch                 0
+e.xu3c.xu1.xub.estd_thr#branch               0
+e.xu3c.xu1.xua.evtpdiff#branch               0
+e.xu3c.xu1.xua.evtndiff#branch               0
+e.xu3c.xu1.xua.evthndiff#branch               0
+e.xu3c.xu1.xua.evthpdiff#branch               0
+e.xu3c.xu1.xua.evthdiff#branch               0
+e.xu3c.xu1.xua.etest#branch                  0
+e.xu3c.xu1.xua.ev_vt2#branch                 0
+e.xu3c.xu1.xua.ev_vt1#branch                 0
+e.xu3c.xu1.xua.eout#branch                   0
+e.xu3c.xu1.xua.earg#branch                   0
+e.xu3c.xu1.xua.emid#branch                   0
+e.xu3c.xu1.xua.ediff#branch                  0
+e.xu3c.xu1.xua.eref#branch                   0
+e.xu3c.xu1.xua.efb#branch                    0
+e.xu3c.xu1.xua.ebeta#branch                  0
+e.xu3c.xu1.xua.efalse#branch                 0
+e.xu3c.xu1.xua.etrue#branch                  0
+e.xu3c.xu1.xua.ehyst#branch                  0
+e.xu3c.xu1.xua.etrp_n#branch                 0
+e.xu3c.xu1.xua.etrp_p#branch                 0
+e.xu3c.xu1.xua.estd_thr#branch               0
+e.xu3b.xu1.xicc.egndf#branch                 0
+e.xu3b.xu1.xuout.e1#branch                   0
+e.xu3b.xu1.xuout.erol#branch                 0
+e.xu3b.xu1.xuout.eroh#branch                 0
+e.xu3b.xu1.xoutpd.eout#branch                0
+e.xu3b.xu1.xoutpd.e1#branch                  0
+e.xu3b.xu1.xoutpd.etpdnorm#branch               0
+e.xu3b.xu1.xug.eout#branch         2.86885e-22
+e.xu3b.xu1.xub.evtpdiff#branch               0
+e.xu3b.xu1.xub.evtndiff#branch               0
+e.xu3b.xu1.xub.evthndiff#branch               0
+e.xu3b.xu1.xub.evthpdiff#branch               0
+e.xu3b.xu1.xub.evthdiff#branch               0
+e.xu3b.xu1.xub.etest#branch                  0
+e.xu3b.xu1.xub.ev_vt2#branch                 0
+e.xu3b.xu1.xub.ev_vt1#branch                 0
+e.xu3b.xu1.xub.eout#branch                   0
+e.xu3b.xu1.xub.earg#branch                   0
+e.xu3b.xu1.xub.emid#branch                   0
+e.xu3b.xu1.xub.ediff#branch                  0
+e.xu3b.xu1.xub.eref#branch                   0
+e.xu3b.xu1.xub.efb#branch                    0
+e.xu3b.xu1.xub.ebeta#branch                  0
+e.xu3b.xu1.xub.efalse#branch                 0
+e.xu3b.xu1.xub.etrue#branch                  0
+e.xu3b.xu1.xub.ehyst#branch                  0
+e.xu3b.xu1.xub.etrp_n#branch                 0
+e.xu3b.xu1.xub.etrp_p#branch                 0
+e.xu3b.xu1.xub.estd_thr#branch               0
+e.xu3b.xu1.xua.evtpdiff#branch               0
+e.xu3b.xu1.xua.evtndiff#branch               0
+e.xu3b.xu1.xua.evthndiff#branch               0
+e.xu3b.xu1.xua.evthpdiff#branch               0
+e.xu3b.xu1.xua.evthdiff#branch               0
+e.xu3b.xu1.xua.etest#branch                  0
+e.xu3b.xu1.xua.ev_vt2#branch                 0
+e.xu3b.xu1.xua.ev_vt1#branch                 0
+e.xu3b.xu1.xua.eout#branch                   0
+e.xu3b.xu1.xua.earg#branch                   0
+e.xu3b.xu1.xua.emid#branch                   0
+e.xu3b.xu1.xua.ediff#branch                  0
+e.xu3b.xu1.xua.eref#branch                   0
+e.xu3b.xu1.xua.efb#branch                    0
+e.xu3b.xu1.xua.ebeta#branch                  0
+e.xu3b.xu1.xua.efalse#branch                 0
+e.xu3b.xu1.xua.etrue#branch                  0
+e.xu3b.xu1.xua.ehyst#branch                  0
+e.xu3b.xu1.xua.etrp_n#branch                 0
+e.xu3b.xu1.xua.etrp_p#branch                 0
+e.xu3b.xu1.xua.estd_thr#branch               0
+e.xu3a.xu1.xicc.egndf#branch                 0
+e.xu3a.xu1.xuout.e1#branch        -2.38573e-06
+e.xu3a.xu1.xuout.erol#branch                 0
+e.xu3a.xu1.xuout.eroh#branch                 0
+e.xu3a.xu1.xoutpd.eout#branch                0
+e.xu3a.xu1.xoutpd.e1#branch                  0
+e.xu3a.xu1.xoutpd.etpdnorm#branch               0
+e.xu3a.xu1.xug.eout#branch         1.54059e-22
+e.xu3a.xu1.xub.evtpdiff#branch               0
+e.xu3a.xu1.xub.evtndiff#branch               0
+e.xu3a.xu1.xub.evthndiff#branch               0
+e.xu3a.xu1.xub.evthpdiff#branch               0
+e.xu3a.xu1.xub.evthdiff#branch               0
+e.xu3a.xu1.xub.etest#branch                  0
+e.xu3a.xu1.xub.ev_vt2#branch                 0
+e.xu3a.xu1.xub.ev_vt1#branch                 0
+e.xu3a.xu1.xub.eout#branch                   0
+e.xu3a.xu1.xub.earg#branch                   0
+e.xu3a.xu1.xub.emid#branch                   0
+e.xu3a.xu1.xub.ediff#branch                  0
+e.xu3a.xu1.xub.eref#branch                   0
+e.xu3a.xu1.xub.efb#branch                    0
+e.xu3a.xu1.xub.ebeta#branch                  0
+e.xu3a.xu1.xub.efalse#branch                 0
+e.xu3a.xu1.xub.etrue#branch                  0
+e.xu3a.xu1.xub.ehyst#branch                  0
+e.xu3a.xu1.xub.etrp_n#branch                 0
+e.xu3a.xu1.xub.etrp_p#branch                 0
+e.xu3a.xu1.xub.estd_thr#branch               0
+e.xu3a.xu1.xua.evtpdiff#branch               0
+e.xu3a.xu1.xua.evtndiff#branch               0
+e.xu3a.xu1.xua.evthndiff#branch               0
+e.xu3a.xu1.xua.evthpdiff#branch               0
+e.xu3a.xu1.xua.evthdiff#branch               0
+e.xu3a.xu1.xua.etest#branch                  0
+e.xu3a.xu1.xua.ev_vt2#branch                 0
+e.xu3a.xu1.xua.ev_vt1#branch                 0
+e.xu3a.xu1.xua.eout#branch                   0
+e.xu3a.xu1.xua.earg#branch                   0
+e.xu3a.xu1.xua.emid#branch                   0
+e.xu3a.xu1.xua.ediff#branch                  0
+e.xu3a.xu1.xua.eref#branch                   0
+e.xu3a.xu1.xua.efb#branch                    0
+e.xu3a.xu1.xua.ebeta#branch                  0
+e.xu3a.xu1.xua.efalse#branch                 0
+e.xu3a.xu1.xua.etrue#branch                  0
+e.xu3a.xu1.xua.ehyst#branch                  0
+e.xu3a.xu1.xua.etrp_n#branch                 0
+e.xu3a.xu1.xua.etrp_p#branch                 0
+e.xu3a.xu1.xua.estd_thr#branch               0
+vbutton#branch                               0
+vdoor#branch                                 0
+vsup#branch                         -0.0147817
+a.xu3d.xu1.xuout.aerol#branch_1_0               0
+a.xu3d.xu1.xuout.aeroh#branch_1_0               0
+a.xu3d.xu1.xoutpd.aetpdnorm#branch_1_0               0
+a.xu3d.xu1.xub.aehyst#branch_1_0               0
+a.xu3d.xu1.xub.aetrp_n#branch_1_0               0
+a.xu3d.xu1.xub.aetrp_p#branch_1_0               0
+a.xu3d.xu1.xub.aestd_thr#branch_1_0               0
+a.xu3d.xu1.xua.aehyst#branch_1_0               0
+a.xu3d.xu1.xua.aetrp_n#branch_1_0               0
+a.xu3d.xu1.xua.aetrp_p#branch_1_0               0
+a.xu3d.xu1.xua.aestd_thr#branch_1_0               0
+a.xu3c.xu1.xuout.aerol#branch_1_0               0
+a.xu3c.xu1.xuout.aeroh#branch_1_0               0
+a.xu3c.xu1.xoutpd.aetpdnorm#branch_1_0               0
+a.xu3c.xu1.xub.aehyst#branch_1_0               0
+a.xu3c.xu1.xub.aetrp_n#branch_1_0               0
+a.xu3c.xu1.xub.aetrp_p#branch_1_0               0
+a.xu3c.xu1.xub.aestd_thr#branch_1_0               0
+a.xu3c.xu1.xua.aehyst#branch_1_0               0
+a.xu3c.xu1.xua.aetrp_n#branch_1_0               0
+a.xu3c.xu1.xua.aetrp_p#branch_1_0               0
+a.xu3c.xu1.xua.aestd_thr#branch_1_0               0
+a.xu3b.xu1.xuout.aerol#branch_1_0               0
+a.xu3b.xu1.xuout.aeroh#branch_1_0               0
+a.xu3b.xu1.xoutpd.aetpdnorm#branch_1_0               0
+a.xu3b.xu1.xub.aehyst#branch_1_0               0
+a.xu3b.xu1.xub.aetrp_n#branch_1_0               0
+a.xu3b.xu1.xub.aetrp_p#branch_1_0               0
+a.xu3b.xu1.xub.aestd_thr#branch_1_0               0
+a.xu3b.xu1.xua.aehyst#branch_1_0               0
+a.xu3b.xu1.xua.aetrp_n#branch_1_0               0
+a.xu3b.xu1.xua.aetrp_p#branch_1_0               0
+a.xu3b.xu1.xua.aestd_thr#branch_1_0               0
+a.xu3a.xu1.xuout.aerol#branch_1_0               0
+a.xu3a.xu1.xuout.aeroh#branch_1_0               0
+a.xu3a.xu1.xoutpd.aetpdnorm#branch_1_0               0
+a.xu3a.xu1.xub.aehyst#branch_1_0               0
+a.xu3a.xu1.xub.aetrp_n#branch_1_0               0
+a.xu3a.xu1.xub.aetrp_p#branch_1_0               0
+a.xu3a.xu1.xub.aestd_thr#branch_1_0               0
+a.xu3a.xu1.xua.aehyst#branch_1_0               0
+a.xu3a.xu1.xua.aetrp_n#branch_1_0               0
+a.xu3a.xu1.xua.aetrp_p#branch_1_0               0
+a.xu3a.xu1.xua.aestd_thr#branch_1_0               0
+a.xu4.adac#branch_1_0                        0
+a.xu2.adac#branch_1_0                        0
+a.xu1b.adac#branch_1_0                       0
+a.xu1b.adac#branch_1_1                       0
+a.xu1a.adac#branch_1_0                       0
+a.xu1a.adac#branch_1_1                       0
+
+ Reference value :  4.04574e-01
+ Reference value :  9.01074e-01
+ Reference value :  1.39557e+00
+ Reference value :  1.89407e+00
+ Reference value :  2.38707e+00
+ Reference value :  2.87757e+00
+ Reference value :  3.36107e+00
+ Reference value :  3.86307e+00
+ Reference value :  4.35857e+00
+ Reference value :  4.85014e+00
+ Reference value :  5.34857e+00
+ Reference value :  5.85057e+00
+ Reference value :  6.34457e+00
+ Reference value :  6.84207e+00
+ Reference value :  7.33457e+00
+ Reference value :  7.83307e+00
+ Reference value :  8.32707e+00
+ Reference value :  8.82657e+00
+ Reference value :  9.31957e+00
+ Reference value :  9.58617e+00
+ Reference value :  9.96282e+00
+ Reference value :  1.03501e+01
+ Reference value :  1.06424e+01
+ Reference value :  1.10161e+01
+ Reference value :  1.14059e+01
+ Reference value :  1.16817e+01
+ Reference value :  1.20534e+01
+ Reference value :  1.24427e+01
+ Reference value :  1.27195e+01
+ Reference value :  1.30917e+01
+ Reference value :  1.34790e+01
+ Reference value :  1.37672e+01
+ Reference value :  1.40477e+01
+ Reference value :  1.44519e+01
+ Reference value :  1.48024e+01
+ Reference value :  1.51145e+01
+ Reference value :  1.55078e+01
+ Reference value :  1.58542e+01
+ Reference value :  1.61707e+01
+ Reference value :  1.65595e+01
+ Reference value :  1.69060e+01
+ Reference value :  1.72195e+01
+ Reference value :  1.76118e+01
+ Reference value :  1.79577e+01
+ Reference value :  1.82747e+01
+ Reference value :  1.86609e+01
+ Reference value :  1.90101e+01
+ Reference value :  1.93128e+01
+ Reference value :  1.97077e+01
+ Reference value :  2.00619e+01
+ Reference value :  2.03636e+01
+ Reference value :  2.07544e+01
+ Reference value :  2.11136e+01
+ Reference value :  2.14123e+01
+ Reference value :  2.18092e+01
+ Reference value :  2.21654e+01
+ Reference value :  2.24681e+01
+ Reference value :  2.28541e+01
+ Reference value :  2.32165e+01
+ Reference value :  2.35139e+01
+ Reference value :  2.39006e+01
+ Reference value :  2.42683e+01
+ Reference value :  2.45657e+01
+ Reference value :  2.49549e+01
+ Reference value :  2.53201e+01
+ Reference value :  2.56174e+01
+ Reference value :  2.60106e+01
+ Reference value :  2.63718e+01
+ Reference value :  2.66697e+01
+ Reference value :  2.70674e+01
+ Reference value :  2.73500e+01
+ Reference value :  2.75817e+01
+ Reference value :  2.80622e+01
+ Reference value :  2.85472e+01
+ Reference value :  2.90282e+01
+ Reference value :  2.95117e+01
+ Reference value :  2.99922e+01
+ Reference value :  3.04767e+01
+ Reference value :  3.09567e+01
+ Reference value :  3.14407e+01
+ Reference value :  3.19000e+01
+ Reference value :  3.23770e+01
+ Reference value :  3.28775e+01
+ Reference value :  3.33795e+01
+ Reference value :  3.38810e+01
+ Reference value :  3.43615e+01
+ Reference value :  3.48500e+01
+ Reference value :  3.53455e+01
+ Reference value :  3.58375e+01
+ Reference value :  3.63200e+01
+ Reference value :  3.68080e+01
+ Reference value :  3.72975e+01
+ Reference value :  3.77895e+01
+ Reference value :  3.82760e+01
+ Reference value :  3.87550e+01
+ Reference value :  3.92175e+01
+ Reference value :  3.97065e+01
+ Reference value :  4.01840e+01
+ Reference value :  4.06710e+01
+ Reference value :  4.11571e+01
+ Reference value :  4.16426e+01
+ Reference value :  4.21306e+01
+ Reference value :  4.26216e+01
+ Reference value :  4.31061e+01
+ Reference value :  4.35771e+01
+ Reference value :  4.40626e+01
+ Reference value :  4.45436e+01
+ Reference value :  4.50291e+01
+ Reference value :  4.54996e+01
+ Reference value :  4.59826e+01
+ Reference value :  4.64626e+01
+ Reference value :  4.69456e+01
+ Reference value :  4.74206e+01
+ Reference value :  4.79016e+01
+ Reference value :  4.83786e+01
+ Reference value :  4.88596e+01
+ Reference value :  4.93366e+01
+ Reference value :  4.98186e+01
+ Reference value :  5.02312e+01
+ Reference value :  5.07062e+01
+ Reference value :  5.11882e+01
+ Reference value :  5.16652e+01
+ Reference value :  5.21477e+01
+ Reference value :  5.26342e+01
+ Reference value :  5.29802e+01
+ Reference value :  5.31270e+01
+ Reference value :  5.35076e+01
+ Reference value :  5.38989e+01
+ Reference value :  5.42138e+01
+ Reference value :  5.43502e+01
+ Reference value :  5.46003e+01
+ Reference value :  5.50828e+01
+ Reference value :  5.55598e+01
+ Reference value :  5.60403e+01
+ Reference value :  5.65193e+01
+ Reference value :  5.70048e+01
+ Reference value :  5.74908e+01
+ Reference value :  5.79718e+01
+ Reference value :  5.84593e+01
+ Reference value :  5.88672e+01
+ Reference value :  5.93527e+01
+ Reference value :  5.98292e+01
+ Reference value :  6.03117e+01
+ Reference value :  6.07892e+01
+ Reference value :  6.12737e+01
+ Reference value :  6.17512e+01
+ Reference value :  6.19966e+01
+ Reference value :  6.24791e+01
+ Reference value :  6.29631e+01
+ Reference value :  6.33500e+01
+ Reference value :  6.36481e+01
+ Reference value :  6.41341e+01
+ Reference value :  6.46136e+01
+ Reference value :  6.50986e+01
+ Reference value :  6.55776e+01
+ Reference value :  6.60786e+01
+ Reference value :  6.65741e+01
+ Reference value :  6.70646e+01
+ Reference value :  6.75371e+01
+ Reference value :  6.79423e+01
+ Reference value :  6.84128e+01
+ Reference value :  6.88963e+01
+ Reference value :  6.93733e+01
+ Reference value :  6.98518e+01
+ Reference value :  7.03313e+01
+ Reference value :  7.08038e+01
+ Reference value :  7.12833e+01
+ Reference value :  7.17573e+01
+ Reference value :  7.22388e+01
+ Reference value :  7.26552e+01
+ Reference value :  7.31577e+01
+ Reference value :  7.36482e+01
+ Reference value :  7.41442e+01
+ Reference value :  7.46327e+01
+ Reference value :  7.51182e+01
+ Reference value :  7.54802e+01
+ Reference value :  7.58383e+01
+ Reference value :  7.63223e+01
+ Reference value :  7.68228e+01
+ Reference value :  7.71006e+01
+ Reference value :  7.75946e+01
+ Reference value :  7.80921e+01
+ Reference value :  7.85716e+01
+ Reference value :  7.90576e+01
+ Reference value :  7.95466e+01
+ Reference value :  8.00431e+01
+ Reference value :  8.05316e+01
+ Reference value :  8.10276e+01
+ Reference value :  8.15111e+01
+ Reference value :  8.19956e+01
+ Reference value :  8.24816e+01
+ Reference value :  8.29796e+01
+ Reference value :  8.34691e+01
+ Reference value :  8.39616e+01
+ Reference value :  8.44491e+01
+ Reference value :  8.49431e+01
+ Reference value :  8.54311e+01
+ Reference value :  8.59020e+01
+ Reference value :  8.63800e+01
+ Reference value :  8.68615e+01
+ Reference value :  8.73350e+01
+ Reference value :  8.78155e+01
+ Reference value :  8.83030e+01
+ Reference value :  8.87930e+01
+ Reference value :  8.92950e+01
+ Reference value :  8.97920e+01
+ Reference value :  9.02935e+01
+ Reference value :  9.07765e+01
+ Reference value :  9.12760e+01
+ Reference value :  9.17675e+01
+ Reference value :  9.22670e+01
+ Reference value :  9.27595e+01
+ Reference value :  9.32595e+01
+ Reference value :  9.37485e+01
+ Reference value :  9.42330e+01
+ Reference value :  9.47085e+01
+ Reference value :  9.51227e+01
+ Reference value :  9.55962e+01
+ Reference value :  9.60757e+01
+ Reference value :  9.65517e+01
+ Reference value :  9.70332e+01
+ Reference value :  9.75192e+01
+ Reference value :  9.79802e+01
+ Reference value :  9.80025e+01
+ Reference value :  9.84600e+01
+ Reference value :  9.87944e+01
+ Reference value :  9.91788e+01
+ Reference value :  9.94822e+01
+ Reference value :  9.97764e+01
+ Reference value :  1.00169e+02
+ Reference value :  1.00564e+02
+ Reference value :  1.00878e+02
+ Reference value :  1.01274e+02
+ Reference value :  1.01616e+02
+ Reference value :  1.01967e+02
+ Reference value :  1.02342e+02
+ Reference value :  1.02668e+02
+ Reference value :  1.03034e+02
+ Reference value :  1.03422e+02
+ Reference value :  1.03734e+02
+ Reference value :  1.04061e+02
+ Reference value :  1.04455e+02
+ Reference value :  1.04771e+02
+ Reference value :  1.05127e+02
+ Reference value :  1.05511e+02
+ Reference value :  1.05823e+02
+ Reference value :  1.06204e+02
+ Reference value :  1.06577e+02
+ Reference value :  1.06892e+02
+ Reference value :  1.07285e+02
+ Reference value :  1.07629e+02
+ Reference value :  1.07969e+02
+ Reference value :  1.08350e+02
+ Reference value :  1.08660e+02
+ Reference value :  1.08979e+02
+ Reference value :  1.09348e+02
+ Reference value :  1.09718e+02
+ Reference value :  1.10031e+02
+ Reference value :  1.10408e+02
+ Reference value :  1.10785e+02
+ Reference value :  1.11091e+02
+ Reference value :  1.11497e+02
+ Reference value :  1.11837e+02
+ Reference value :  1.12188e+02
+ Reference value :  1.12602e+02
+ Reference value :  1.12850e+02
+ Reference value :  1.13169e+02
+ Reference value :  1.13650e+02
+ Reference value :  1.14152e+02
+ Reference value :  1.14646e+02
+ Reference value :  1.15142e+02
+ Reference value :  1.15640e+02
+ Reference value :  1.16131e+02
+ Reference value :  1.16629e+02
+ Reference value :  1.17120e+02
+ Reference value :  1.17597e+02
+ Reference value :  1.18094e+02
+ Reference value :  1.18594e+02
+ Reference value :  1.19089e+02
+ Reference value :  1.19590e+02
+ Reference value :  1.20089e+02
+ Reference value :  1.20597e+02
+ Reference value :  1.21086e+02
+ Reference value :  1.21590e+02
+ Reference value :  1.22076e+02
+ Reference value :  1.22577e+02
+ Reference value :  1.23073e+02
+ Reference value :  1.23576e+02
+ Reference value :  1.24073e+02
+ Reference value :  1.24569e+02
+ Reference value :  1.25061e+02
+ Reference value :  1.25560e+02
+ Reference value :  1.26055e+02
+ Reference value :  1.26419e+02
+ Reference value :  1.26912e+02
+ Reference value :  1.27419e+02
+ Reference value :  1.27919e+02
+ Reference value :  1.28417e+02
+ Reference value :  1.28889e+02
+ Reference value :  1.29372e+02
+ Reference value :  1.29609e+02
+ Reference value :  1.30103e+02
+ Reference value :  1.30586e+02
+ Reference value :  1.30868e+02
+ Reference value :  1.31320e+02
+ Reference value :  1.31593e+02
+ Reference value :  1.31967e+02
+No. of Data Rows : 287984
+ngspice-47 done

@@ -1,0 +1,26 @@
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc
+
+# Raw simulation output (about 1 GB; regenerate with scripts/simulate_design.py)
+*.dat
+*.dat.gz
+
+# Texas Instruments CD4093B model: not redistributed (see simulation/README.md)
+simulation/models/CD4093B.lib
+simulation/models/CD4093B_TI.zip
+simulation/models/CD4093B_ngspice.lib
+
+# Intermediate outputs of place_neat.py / route_neat.py
+Board_Wiring/Perfboard_Neat_Placed.json
+Board_Wiring/Perfboard_Neat_Routed.json
+
+# KiCad local state and backups
+*.kicad_prl
+*-backups/
+fp-info-cache
+_autosave-*
+*.lck

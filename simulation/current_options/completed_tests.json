@@ -1,0 +1,80 @@
+{
+  "scenarios": 13,
+  "assertions": 212,
+  "passed": true,
+  "threshold_sanity_assertions": 6,
+  "electrical_sha256": "908828cb580a6b5a2b569c57662ab1ce809c3b74111bccd6bc07960131bdb0db",
+  "models_sha256": "5947f50458b9e4a0a63f4641dabaaa1d6173fca834c600486c883aad49d0b576",
+  "options": {
+    "reed": "Y213 normally open (functional contact)",
+    "logic": "TC4093BP comparator / event-driven memory functional model, NOT Toshiba vendor model",
+    "buzzer": "OBO-35C1 assumed 300 ohm equivalent, NOT actual buzzer model"
+  },
+  "cases": [
+    {
+      "name": "required_sequence",
+      "passed": true,
+      "samples": 86197
+    },
+    {
+      "name": "held_reset",
+      "passed": true,
+      "samples": 95809
+    },
+    {
+      "name": "bounce",
+      "passed": true,
+      "samples": 48854
+    },
+    {
+      "name": "slow_timing_high_load",
+      "passed": true,
+      "samples": 39138
+    },
+    {
+      "name": "fast_timing",
+      "passed": true,
+      "samples": 39394
+    },
+    {
+      "name": "interlock_worst_rc",
+      "passed": true,
+      "samples": 95791
+    },
+    {
+      "name": "initial_alarm_state",
+      "passed": true,
+      "samples": 19535
+    },
+    {
+      "name": "door_open_initially",
+      "passed": true,
+      "samples": 22211
+    },
+    {
+      "name": "randomized_sequence",
+      "passed": true,
+      "samples": 285530
+    },
+    {
+      "name": "bypass_contact_bounce",
+      "passed": true,
+      "samples": 51585
+    },
+    {
+      "name": "simultaneous_button_door",
+      "passed": true,
+      "samples": 92602
+    },
+    {
+      "name": "close_within_grace",
+      "passed": true,
+      "samples": 51191
+    },
+    {
+      "name": "restart_grace",
+      "passed": true,
+      "samples": 66227
+    }
+  ]
+}

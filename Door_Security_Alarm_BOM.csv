@@ -1,0 +1,35 @@
+﻿References,Item,Value_and_rating,Required_qty,Purchase_qty_including_equal_spares,Approx_unit_price_NTD,Required_cost_NTD,Doubled_cost_NTD,Footprint,Price_basis_or_source,Notes
+U1,Dual D flip-flop,CD4013BE DIP-14,1,2,15,15,30,Package_DIP:DIP-14_W7.62mm,Engineering retail estimate; not a quote,
+"U2,U4",Timer,NE555P DIP-8,2,4,8,16,32,Package_DIP:DIP-8_W7.62mm,Engineering retail estimate; not a quote,
+U3,Quad Schmitt NAND,CD4093BE DIP-14,1,2,15,15,30,Package_DIP:DIP-14_W7.62mm,Engineering retail estimate; not a quote,
+"Q1,Q2,Q3,Q4",NPN transistor,onsemi 2N3904 TO-92 E-B-C pins 1-2-3,4,8,2,8,16,Package_TO_SOT_THT:TO-92_Inline,Engineering retail estimate; not a quote,
+"R1,R3,R6,R12",Axial resistor,100k 1% 0.25W,4,8,0.5,2,4,Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,Engineering retail estimate; not a quote,
+"R2,R4,R7,R11,R19",Axial resistor,1k 1% 0.25W,5,10,0.5,2.5,5,Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,Engineering retail estimate; not a quote,
+"R8,R15,R16",Axial resistor,22k 1% 0.25W,3,6,0.5,1.5,3,Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,Engineering retail estimate; not a quote,
+"R13,R14",Axial resistor,3.3k 1% 0.25W,2,4,0.5,1,2,Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,Engineering retail estimate; not a quote,
+"R5,R9,R17",Axial resistor,10k 1% 0.25W,3,6,0.5,1.5,3,Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,Engineering retail estimate; not a quote,
+R10,Axial resistor,33k 1% 0.25W,1,2,0.5,0.5,1,Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,Engineering retail estimate; not a quote,
+R18,Axial resistor,220k 1% 0.25W,1,2,0.5,0.5,1,Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,Engineering retail estimate; not a quote,
+"C1,C2,C3,C7,C8,C9,C11",Ceramic capacitor,100nF 50V +/-10% stable ceramic,7,14,1,7,14,Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm,Engineering retail estimate; not a quote,C1-C3 tolerance matters for filtering/interlock. Match 5mm formed lead pitch.
+"C5,C12",Ceramic capacitor,10nF >=25V,2,4,1,2,4,Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm,Engineering retail estimate; not a quote,
+"C4,C10",Radial electrolytic,10uF 16V +/-20%,2,4,3,6,12,Capacitor_THT:CP_Radial_D5.0mm_P2.00mm,Engineering retail estimate; not a quote,D5mm P2mm; C4 sets beep rate; C10 sets grace. Calibrate RV1 after assembly
+C6,Radial electrolytic,100uF 16V,1,2,3,3,6,Capacitor_THT:CP_Radial_D6.3mm_P2.50mm,Engineering retail estimate; not a quote,D6.3mm P2.5mm; match purchased dimensions
+D1,Schottky diode,1N5819 DO-41,1,2,3,3,6,Diode_THT:D_DO-41_SOD81_P10.16mm_Horizontal,Engineering retail estimate; not a quote,
+"D2,D3,D7",Signal diode,1N4148 DO-35,3,6,1,3,6,Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal,Engineering retail estimate; not a quote,
+D4,Flyback diode,1N5819 DO-41,1,2,3,3,6,Diode_THT:D_DO-41_SOD81_P10.16mm_Horizontal,Engineering retail estimate; not a quote,
+D5,Red LED,5mm high efficiency red,1,2,1,1,2,LED_THT:LED_D5.0mm,Engineering retail estimate; not a quote,
+D6,Green LED,5mm high efficiency green,1,2,1,1,2,LED_THT:LED_D5.0mm,Engineering retail estimate; not a quote,
+SW1,Momentary switch,"SWTACK1275Q3, 12x12x7.5mm, 4-pin NO, 12V/50mA",1,2,20,20,40,OFF-BOARD,https://www.ltc.com.tw/products/swtack1275q3,Active-low RESET/BYPASS to GND; R5=10k limits pressed current to under 1mA at 9V. Use one pin from each internally common pair; verify lead arrangement with continuity meter. Listing price NT$20; confirm pack quantity before ordering.
+SW2,External reed switch,NO without magnet; closed with door magnet,1,2,15,15,30,OFF-BOARD,https://jin-hua.com.tw/page/product/show.aspx?num=30115 (NT$30/2 reeds),External via J2; magnet separately included
+BZ1,External active buzzer,9V nominal; works at 8.5V; continuous DC tone; <=30mA,1,2,42,42,84,OFF-BOARD,Price allowance based on https://www.cingkang.com/product/75 ; specifications must be confirmed for purchased unit,"Wired generic; qualified electrical example LF-PB24W34A-001, max7mA at9V, 3-30V. Exact example price NOT verified."
+"J1,J2,J3",PCB header,1x02 2.54mm vertical,3,6,1,3,6,Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical,Engineering retail estimate; not a quote,Use polarized cable housings or clearly mark polarity
+RV1,Multiturn trimmer,Bourns 3296W-1-204LF 200k 0.5W,1,2,26,26,52,Potentiometer_THT:Potentiometer_Bourns_3296W_Vertical,https://www.100y.com.tw/product/14992 (NT$52 per pack of 2; checked 2026-10-15),"Wiper pin2 tied to pin3; adjust pin1-to-pins2/3 resistance, nominal simulation 80k; calibrate measured delay to 3.1s"
+,Magnet,Matching reed magnet,1,2,5,5,10,N/A,Engineering retail estimate; not a quote,
+,DIP-14 socket,7.62mm width,2,4,3,6,12,N/A,Engineering retail estimate; not a quote,
+,DIP-8 socket,7.62mm width,2,4,2,4,8,N/A,Engineering retail estimate; not a quote,
+,9V battery,Budget zinc-carbon PP3 for demonstration,1,2,15,15,30,N/A,Engineering retail estimate; not a quote,Regulated 9V supply preferred for sustained testing
+,Battery snap,"9V battery snap, horizontal I-type (一字形), 10 cm red/black solder leads",1,2,3,3,6,N/A,Engineering retail estimate; not a quote,"Selected: 9V 電池扣 10cm 焊線式 橫式(一字形). Red (+) to J1 pin 1 VIN, black (-) to J1 pin 2 GND. Price not verified."
+,Cable/header mates,Three two-pin mating housings/leads allowance,1,2,6,6,12,N/A,Engineering retail estimate; not a quote,
+,Hookup wire,Small material allowance,1,2,10,10,20,N/A,Engineering retail estimate; not a quote,
+,Perfboard,Small prototype board allowance,1,2,10,10,20,N/A,Engineering retail estimate; not a quote,Optional later hand-soldered prototype; PCB fabrication and breadboard/tool purchase excluded
+,TOTAL,,,,,257.5,515,,,Approximate component/material estimate; excludes shipping and tools

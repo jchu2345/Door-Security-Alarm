@@ -1,0 +1,15 @@
+Threshold sanity 9.5V
+.include "../models/TC4093_functional.lib"
+.options method=trap reltol=1e-4
+VDD vdd 0 9.5
+VIN a 0 PWL(0 0 10m 9.5 20m 0)
+XG out a vdd vdd 0 TC4093_FUNC
+RLOAD out 0 100meg
+.control
+set wr_singlescale
+set wr_vecnames
+tran 2u 20m 0 2u
+wrdata threshold_9.5V.dat v(a) v(out)
+quit
+.endc
+.end

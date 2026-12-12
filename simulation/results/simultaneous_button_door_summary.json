@@ -1,0 +1,196 @@
+{
+  "name": "simultaneous_button_door",
+  "passed": true,
+  "samples": 93961,
+  "checks": [
+    {
+      "test": "No simultaneous SET and RESET after settling",
+      "passed": true,
+      "overlap_samples": 0
+    },
+    {
+      "test": "Held button or timed grace continuously inhibits SET and silences buzzer",
+      "passed": true,
+      "start_s": 0.4,
+      "stop_s": 3.75
+    },
+    {
+      "test": "RESET release grace duration in calibrated range",
+      "passed": true,
+      "release_s": 0.8,
+      "grace_delay_s": 3.12985151,
+      "trim_ohms": 80000
+    },
+    {
+      "test": "Open door alarms only after more than 3 seconds from RESET release",
+      "passed": true,
+      "release_to_alarm_s": 3.13768108
+    },
+    {
+      "test": "Ordinary opening outside grace triggers within 100ms",
+      "passed": true,
+      "opening_s": 8.2,
+      "response_ms": 18.501360000000133
+    },
+    {
+      "test": "Simultaneous press and opening stays quiet",
+      "passed": true,
+      "time_s": 0.499964734,
+      "alarm": 0,
+      "reset_enable_V": 0.0627534131
+    },
+    {
+      "test": "Open door within release grace",
+      "passed": true,
+      "time_s": 3.69995139,
+      "alarm": 0,
+      "reset_enable_V": 0.0627505243
+    },
+    {
+      "test": "Open door after grace alarms",
+      "passed": true,
+      "time_s": 4.20001587,
+      "alarm": 1,
+      "reset_enable_V": 4.76789315
+    },
+    {
+      "test": "Simultaneous press and closing resets",
+      "passed": true,
+      "time_s": 4.59999566,
+      "alarm": 0,
+      "reset_enable_V": 0.0627536835
+    },
+    {
+      "test": "Closed after grace stays quiet",
+      "passed": true,
+      "time_s": 8.00001178,
+      "alarm": 0,
+      "reset_enable_V": 0.06275087
+    },
+    {
+      "test": "Ordinary opening alarms",
+      "passed": true,
+      "time_s": 8.40002518,
+      "alarm": 1,
+      "reset_enable_V": 4.76787464
+    },
+    {
+      "test": "NE555 reset LOW <0.3V when cleared",
+      "passed": true,
+      "maximum_V": 0.0627567238
+    },
+    {
+      "test": "Normal green ON red OFF buzzer OFF",
+      "passed": true,
+      "green_min_mA": 1.841915015151515,
+      "red_max_mA": 8.181818159007916e-08
+    },
+    {
+      "test": "Alarm red ON green OFF",
+      "passed": true,
+      "red_min_mA": 2.011603666666667,
+      "green_max_mA": 8.181818159007916e-08
+    },
+    {
+      "test": "Buzzer driver settled saturation <0.3V",
+      "passed": true,
+      "collector_99percent_V": 0.0971498187,
+      "maximum_settled_collector_V": 0.0971498214,
+      "output_edge_allowance_ms": 1
+    }
+  ],
+  "case": {
+    "name": "simultaneous_button_door",
+    "stop": 9,
+    "maxstep": 0.0001,
+    "door": [
+      [
+        0,
+        1
+      ],
+      [
+        0.3,
+        0
+      ],
+      [
+        4.5,
+        1
+      ],
+      [
+        8.2,
+        0
+      ]
+    ],
+    "button": [
+      [
+        0,
+        0
+      ],
+      [
+        0.3,
+        1
+      ],
+      [
+        0.8,
+        0
+      ],
+      [
+        4.5,
+        1
+      ],
+      [
+        4.7,
+        0
+      ]
+    ],
+    "samples": [
+      [
+        0.5,
+        0,
+        "Simultaneous press and opening stays quiet"
+      ],
+      [
+        3.7,
+        0,
+        "Open door within release grace"
+      ],
+      [
+        4.2,
+        1,
+        "Open door after grace alarms"
+      ],
+      [
+        4.6,
+        0,
+        "Simultaneous press and closing resets"
+      ],
+      [
+        8,
+        0,
+        "Closed after grace stays quiet"
+      ],
+      [
+        8.4,
+        1,
+        "Ordinary opening alarms"
+      ]
+    ],
+    "quiet_grace_windows": [
+      [
+        0.4,
+        3.75
+      ]
+    ],
+    "measure_delays": [
+      {
+        "release": 0.8,
+        "alarm_expected": true
+      }
+    ],
+    "ordinary_openings": [
+      8.2
+    ]
+  },
+  "electrical_design_sha256": "e8a6088b4b898213bccab70ff52e8afbea3d7fed1dc0ce5232d9f29152bdf710",
+  "simulation_models_sha256": "3634bf967c45ea9be1f11900b78e42d37b562503f3ab26db9f9cade639894ff4"
+}

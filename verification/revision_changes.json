@@ -1,0 +1,25 @@
+{
+  "revision": "1.4",
+  "added_components": [
+    "C10",
+    "C11",
+    "C12",
+    "D7",
+    "R18",
+    "R19",
+    "RV1",
+    "U4"
+  ],
+  "removed_components": [],
+  "changed_existing_connections": [
+    "SW1.1: +9V to GND",
+    "R5.1: RESET_BUTTON (active high) to BUTTON_N (active low)",
+    "R5.2: GND to +9V",
+    "U3.8 and U3.9: raw button to U4.3 GRACE_HIGH"
+  ],
+  "changed_existing_values": {
+    "R5": "100k pulldown to 10k pullup"
+  },
+  "new_accessory": "One DIP-8 socket",
+  "calibration": "RV1 effective resistance about 80k initially; measure and adjust release-to-alarm to 3.1s"
+}

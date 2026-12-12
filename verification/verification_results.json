@@ -1,0 +1,131 @@
+{
+  "status": "PASS",
+  "errors": [],
+  "schematic_parser": "Independent S-expression parser; NOT KiCad",
+  "package_count": 53,
+  "symbol_units": 62,
+  "pins": 150,
+  "nets": 35,
+  "pcb_components_with_verified_footprint_pad_numbers": 51,
+  "frequency_Hz": 1.8982829485381096,
+  "high_s": 0.2980532876407765,
+  "low_s": 0.22873856958478198,
+  "duty_percent": 56.578947368421055,
+  "conditional_delay_analysis": {
+    "assumptions": "VDD settled; Schmitt thresholds 0.2..0.7 VDD; fast charge asymptote >=0.88 VDD; effective charge resistance <=6k; not a guaranteed manufacturer worst-case model at 9V",
+    "min_assertion_s": 0.0031779737504941054,
+    "max_release_s": 0.0010473969373441473
+  },
+  "native_export_crosscheck": {
+    "source": "verification/KiCad_netlist.xml",
+    "pin_discrepancies": 0,
+    "tool": "Eeschema 9.0.7"
+  },
+  "completed_test_summary": "verification/completed_tests.json",
+  "not_performed": [
+    "Breadboard measurements",
+    "Power-ramp/brownout qualification",
+    "Vendor price quotation"
+  ],
+  "truth_table_columns": [
+    "door_closed",
+    "held_or_timed_grace_active",
+    "previous_alarm",
+    "set",
+    "reset",
+    "alarm",
+    "green",
+    "red",
+    "intermittent_buzzer_enable"
+  ],
+  "truth_table": [
+    [
+      0,
+      0,
+      0,
+      1,
+      0,
+      1,
+      0,
+      1,
+      1
+    ],
+    [
+      0,
+      0,
+      1,
+      1,
+      0,
+      1,
+      0,
+      1,
+      1
+    ],
+    [
+      0,
+      1,
+      0,
+      0,
+      1,
+      0,
+      1,
+      0,
+      0
+    ],
+    [
+      0,
+      1,
+      1,
+      0,
+      1,
+      0,
+      1,
+      0,
+      0
+    ],
+    [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    [
+      1,
+      0,
+      1,
+      0,
+      0,
+      1,
+      0,
+      1,
+      1
+    ],
+    [
+      1,
+      1,
+      0,
+      0,
+      1,
+      0,
+      1,
+      0,
+      0
+    ],
+    [
+      1,
+      1,
+      1,
+      0,
+      1,
+      0,
+      1,
+      0,
+      0
+    ]
+  ]
+}

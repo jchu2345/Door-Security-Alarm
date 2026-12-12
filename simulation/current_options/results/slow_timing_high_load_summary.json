@@ -1,0 +1,173 @@
+{
+  "name": "slow_timing_high_load",
+  "passed": true,
+  "samples": 39138,
+  "checks": [
+    {
+      "test": "No simultaneous SET and RESET after settling",
+      "passed": true,
+      "overlap_samples": 0
+    },
+    {
+      "test": "Held button or timed grace continuously inhibits SET and silences buzzer",
+      "passed": true,
+      "start_s": 4.6,
+      "stop_s": 7.65
+    },
+    {
+      "test": "RESET release grace duration in calibrated range",
+      "passed": true,
+      "release_s": 4.7,
+      "grace_delay_s": 3.28727867,
+      "trim_ohms": 40000
+    },
+    {
+      "test": "Open door alarms only after more than 3 seconds from RESET release",
+      "passed": true,
+      "release_to_alarm_s": 3.29703415
+    },
+    {
+      "test": "Ordinary opening outside grace triggers within 100ms",
+      "passed": true,
+      "opening_s": 0.5,
+      "response_ms": 19.121925999999956
+    },
+    {
+      "test": "Selected initial normal",
+      "passed": true,
+      "time_s": 0.30007,
+      "alarm": 0,
+      "reset_enable_V": 0.0649254554
+    },
+    {
+      "test": "Low supply ordinary alarm",
+      "passed": true,
+      "time_s": 0.700074279,
+      "alarm": 1,
+      "reset_enable_V": 4.22944444
+    },
+    {
+      "test": "Low supply before 3 seconds",
+      "passed": true,
+      "time_s": 7.60002854,
+      "alarm": 0,
+      "reset_enable_V": 0.0649250647
+    },
+    {
+      "test": "Low supply calibrated grace expired",
+      "passed": true,
+      "time_s": 8.19992259,
+      "alarm": 1,
+      "reset_enable_V": 4.22944911
+    },
+    {
+      "test": "NE555 reset LOW <0.3V when cleared",
+      "passed": true,
+      "maximum_V": 0.0649282403
+    },
+    {
+      "test": "Normal green ON red OFF buzzer OFF",
+      "passed": true,
+      "green_min_mA": 1.6761101920192019,
+      "red_max_mA": 7.800780030598787e-08
+    },
+    {
+      "test": "Alarm red ON green OFF",
+      "passed": true,
+      "red_min_mA": 1.8437941434143417,
+      "green_max_mA": 7.800780083894821e-08
+    },
+    {
+      "test": "Buzzer driver settled saturation <0.3V",
+      "passed": true,
+      "collector_99percent_V": 0.095227925647,
+      "maximum_settled_collector_V": 0.0952279403,
+      "output_edge_allowance_ms": 1
+    },
+    {
+      "test": "Astable oscillation frequency and duty",
+      "passed": true,
+      "frequency_Hz": 1.5699227911971292,
+      "duty_percent": 56.5932188754957,
+      "period_s": 0.6369739999999999
+    }
+  ],
+  "case": {
+    "name": "slow_timing_high_load",
+    "stop": 9,
+    "supply": 8.5,
+    "rscale": 1.01,
+    "cscale": 1.2,
+    "cmos_rout": 1000,
+    "trim_ohms": 40000,
+    "door": [
+      [
+        0,
+        1
+      ],
+      [
+        0.5,
+        0
+      ]
+    ],
+    "button": [
+      [
+        0,
+        0
+      ],
+      [
+        4.5,
+        1
+      ],
+      [
+        4.7,
+        0
+      ]
+    ],
+    "samples": [
+      [
+        0.3,
+        0,
+        "Selected initial normal"
+      ],
+      [
+        0.7,
+        1,
+        "Low supply ordinary alarm"
+      ],
+      [
+        7.6,
+        0,
+        "Low supply before 3 seconds"
+      ],
+      [
+        8.2,
+        1,
+        "Low supply calibrated grace expired"
+      ]
+    ],
+    "oscillation_windows": [
+      [
+        1,
+        4.3
+      ]
+    ],
+    "quiet_grace_windows": [
+      [
+        4.6,
+        7.65
+      ]
+    ],
+    "measure_delays": [
+      {
+        "release": 4.7,
+        "alarm_expected": true
+      }
+    ],
+    "ordinary_openings": [
+      0.5
+    ]
+  },
+  "electrical_design_sha256": "908828cb580a6b5a2b569c57662ab1ce809c3b74111bccd6bc07960131bdb0db",
+  "simulation_models_sha256": "5947f50458b9e4a0a63f4641dabaaa1d6173fca834c600486c883aad49d0b576"
+}

@@ -1,0 +1,3035 @@
+[
+  {
+    "name": "required_sequence",
+    "passed": true,
+    "samples": 86197,
+    "checks": [
+      {
+        "test": "No simultaneous SET and RESET after settling",
+        "passed": true,
+        "overlap_samples": 0
+      },
+      {
+        "test": "Held button or timed grace continuously inhibits SET and silences buzzer",
+        "passed": true,
+        "start_s": 0.2,
+        "stop_s": 3.2
+      },
+      {
+        "test": "Held button or timed grace continuously inhibits SET and silences buzzer",
+        "passed": true,
+        "start_s": 6.6,
+        "stop_s": 9.5
+      },
+      {
+        "test": "Held button or timed grace continuously inhibits SET and silences buzzer",
+        "passed": true,
+        "start_s": 10.9,
+        "stop_s": 13.95
+      },
+      {
+        "test": "RESET release grace duration in calibrated range",
+        "passed": true,
+        "release_s": 11,
+        "grace_delay_s": 3.1350987000000003,
+        "trim_ohms": 80000
+      },
+      {
+        "test": "Open door alarms only after more than 3 seconds from RESET release",
+        "passed": true,
+        "release_to_alarm_s": 3.1432956999999995
+      },
+      {
+        "test": "Ordinary opening outside grace triggers within 100ms",
+        "passed": true,
+        "opening_s": 4,
+        "response_ms": 15.818539999999714
+      },
+      {
+        "test": "Ordinary opening outside grace triggers within 100ms",
+        "passed": true,
+        "opening_s": 10.3,
+        "response_ms": 15.81859999999935
+      },
+      {
+        "test": "Initialization grace finished",
+        "passed": true,
+        "time_s": 3.79988139,
+        "alarm": 0,
+        "reset_enable_V": 0.0627508679
+      },
+      {
+        "test": "Ordinary opening alarms immediately",
+        "passed": true,
+        "time_s": 4.19999173,
+        "alarm": 1,
+        "reset_enable_V": 4.7678848
+      },
+      {
+        "test": "Closing alone retains alarm",
+        "passed": true,
+        "time_s": 6.30005985,
+        "alarm": 1,
+        "reset_enable_V": 4.76781402
+      },
+      {
+        "test": "RESET clears and starts grace",
+        "passed": true,
+        "time_s": 7.00009861,
+        "alarm": 0,
+        "reset_enable_V": 0.0627508541
+      },
+      {
+        "test": "Door closed after grace stays quiet",
+        "passed": true,
+        "time_s": 9.50009861,
+        "alarm": 0,
+        "reset_enable_V": 0.0627508073
+      },
+      {
+        "test": "Next ordinary opening alarms",
+        "passed": true,
+        "time_s": 10.5000904,
+        "alarm": 1,
+        "reset_enable_V": 4.76788483
+      },
+      {
+        "test": "Open-door RESET clears",
+        "passed": true,
+        "time_s": 11.2000985,
+        "alarm": 0,
+        "reset_enable_V": 0.0627505693
+      },
+      {
+        "test": "Still quiet before 3 seconds",
+        "passed": true,
+        "time_s": 13.9000985,
+        "alarm": 0,
+        "reset_enable_V": 0.0627505183
+      },
+      {
+        "test": "Open door alarms after grace",
+        "passed": true,
+        "time_s": 14.4000695,
+        "alarm": 1,
+        "reset_enable_V": 4.76790149
+      },
+      {
+        "test": "Reclosing retains alarm",
+        "passed": true,
+        "time_s": 15.2999953,
+        "alarm": 1,
+        "reset_enable_V": 4.80331984
+      },
+      {
+        "test": "RESET clears again",
+        "passed": true,
+        "time_s": 16.0000986,
+        "alarm": 0,
+        "reset_enable_V": 0.0627508541
+      },
+      {
+        "test": "NE555 reset LOW <0.3V when cleared",
+        "passed": true,
+        "maximum_V": 0.0627537271
+      },
+      {
+        "test": "Normal green ON red OFF buzzer OFF",
+        "passed": true,
+        "green_min_mA": 1.8424558636363637,
+        "red_max_mA": 8.787878815214202e-08
+      },
+      {
+        "test": "Alarm red ON green OFF",
+        "passed": true,
+        "red_min_mA": 2.0114405303030303,
+        "green_max_mA": 8.48484848711106e-08
+      },
+      {
+        "test": "Buzzer driver settled saturation <0.3V",
+        "passed": true,
+        "collector_99percent_V": 0.097129657282,
+        "maximum_settled_collector_V": 0.0971296775,
+        "output_edge_allowance_ms": 1
+      },
+      {
+        "test": "Astable oscillation frequency and duty",
+        "passed": true,
+        "frequency_Hz": 1.9023067514340897,
+        "duty_percent": 56.58230998345333,
+        "period_s": 0.525677575
+      }
+    ],
+    "case": {
+      "name": "required_sequence",
+      "stop": 20,
+      "door": [
+        [
+          0,
+          1
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          6,
+          1
+        ],
+        [
+          10.3,
+          0
+        ],
+        [
+          15,
+          1
+        ]
+      ],
+      "button": [
+        [
+          0,
+          0
+        ],
+        [
+          0.15,
+          1
+        ],
+        [
+          0.35,
+          0
+        ],
+        [
+          6.5,
+          1
+        ],
+        [
+          6.7,
+          0
+        ],
+        [
+          10.8,
+          1
+        ],
+        [
+          11,
+          0
+        ],
+        [
+          15.5,
+          1
+        ],
+        [
+          15.7,
+          0
+        ]
+      ],
+      "samples": [
+        [
+          3.8,
+          0,
+          "Initialization grace finished"
+        ],
+        [
+          4.2,
+          1,
+          "Ordinary opening alarms immediately"
+        ],
+        [
+          6.3,
+          1,
+          "Closing alone retains alarm"
+        ],
+        [
+          7,
+          0,
+          "RESET clears and starts grace"
+        ],
+        [
+          9.5,
+          0,
+          "Door closed after grace stays quiet"
+        ],
+        [
+          10.5,
+          1,
+          "Next ordinary opening alarms"
+        ],
+        [
+          11.2,
+          0,
+          "Open-door RESET clears"
+        ],
+        [
+          13.9,
+          0,
+          "Still quiet before 3 seconds"
+        ],
+        [
+          14.4,
+          1,
+          "Open door alarms after grace"
+        ],
+        [
+          15.3,
+          1,
+          "Reclosing retains alarm"
+        ],
+        [
+          16,
+          0,
+          "RESET clears again"
+        ]
+      ],
+      "oscillation_windows": [
+        [
+          4.3,
+          5.9
+        ]
+      ],
+      "quiet_grace_windows": [
+        [
+          0.2,
+          3.2
+        ],
+        [
+          6.6,
+          9.5
+        ],
+        [
+          10.9,
+          13.95
+        ]
+      ],
+      "measure_delays": [
+        {
+          "release": 11,
+          "alarm_expected": true
+        }
+      ],
+      "ordinary_openings": [
+        4,
+        10.3
+      ]
+    },
+    "electrical_design_sha256": "908828cb580a6b5a2b569c57662ab1ce809c3b74111bccd6bc07960131bdb0db",
+    "simulation_models_sha256": "5947f50458b9e4a0a63f4641dabaaa1d6173fca834c600486c883aad49d0b576"
+  },
+  {
+    "name": "held_reset",
+    "passed": true,
+    "samples": 95809,
+    "checks": [
+      {
+        "test": "No simultaneous SET and RESET after settling",
+        "passed": true,
+        "overlap_samples": 0
+      },
+      {
+        "test": "Positive measured SET/RESET dead time in transient model",
+        "passed": true,
+        "minimum_deadtime_ms": 7.905550000000261
+      },
+      {
+        "test": "Held button or timed grace continuously inhibits SET and silences buzzer",
+        "passed": true,
+        "start_s": 0.2,
+        "stop_s": 6.45
+      },
+      {
+        "test": "Held button or timed grace continuously inhibits SET and silences buzzer",
+        "passed": true,
+        "start_s": 7.1,
+        "stop_s": 9.3
+      },
+      {
+        "test": "RESET release grace duration in calibrated range",
+        "passed": true,
+        "release_s": 3.5,
+        "grace_delay_s": 3.1298654299999997,
+        "trim_ohms": 80000
+      },
+      {
+        "test": "Open door alarms only after more than 3 seconds from RESET release",
+        "passed": true,
+        "release_to_alarm_s": 3.13791993
+      },
+      {
+        "test": "Initialization",
+        "passed": true,
+        "time_s": 0.19998862,
+        "alarm": 0,
+        "reset_enable_V": 0.0627536819
+      },
+      {
+        "test": "Held RESET suppresses opening",
+        "passed": true,
+        "time_s": 1.19996916,
+        "alarm": 0,
+        "reset_enable_V": 0.0627534073
+      },
+      {
+        "test": "Holding longer than 3s stays quiet",
+        "passed": true,
+        "time_s": 3.19996916,
+        "alarm": 0,
+        "reset_enable_V": 0.0627534073
+      },
+      {
+        "test": "Release grace has not yet expired",
+        "passed": true,
+        "time_s": 6.3999653,
+        "alarm": 0,
+        "reset_enable_V": 0.0627505182
+      },
+      {
+        "test": "Open door alarms after grace",
+        "passed": true,
+        "time_s": 6.90003106,
+        "alarm": 1,
+        "reset_enable_V": 4.76790261
+      },
+      {
+        "test": "RESET silences active alarm",
+        "passed": true,
+        "time_s": 7.14998842,
+        "alarm": 0,
+        "reset_enable_V": 0.0627534077
+      },
+      {
+        "test": "Closing then releasing stays quiet",
+        "passed": true,
+        "time_s": 8.49996801,
+        "alarm": 0,
+        "reset_enable_V": 0.0627508326
+      },
+      {
+        "test": "NE555 reset LOW <0.3V when cleared",
+        "passed": true,
+        "maximum_V": 0.0627536848
+      },
+      {
+        "test": "Normal green ON red OFF buzzer OFF",
+        "passed": true,
+        "green_min_mA": 1.8424634939393936,
+        "red_max_mA": 9.393939417591492e-08
+      },
+      {
+        "test": "Alarm red ON green OFF",
+        "passed": true,
+        "red_min_mA": 2.011465875757576,
+        "green_max_mA": 8.787878761385207e-08
+      },
+      {
+        "test": "Buzzer driver settled saturation <0.3V",
+        "passed": true,
+        "collector_99percent_V": 0.09712946731,
+        "maximum_settled_collector_V": 0.0971294725,
+        "output_edge_allowance_ms": 1
+      }
+    ],
+    "case": {
+      "name": "held_reset",
+      "stop": 9.4,
+      "maxstep": 0.0001,
+      "door": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          7.2,
+          1
+        ]
+      ],
+      "button": [
+        [
+          0,
+          0
+        ],
+        [
+          0.1,
+          1
+        ],
+        [
+          3.5,
+          0
+        ],
+        [
+          7,
+          1
+        ],
+        [
+          7.3,
+          0
+        ]
+      ],
+      "samples": [
+        [
+          0.2,
+          0,
+          "Initialization"
+        ],
+        [
+          1.2,
+          0,
+          "Held RESET suppresses opening"
+        ],
+        [
+          3.2,
+          0,
+          "Holding longer than 3s stays quiet"
+        ],
+        [
+          6.4,
+          0,
+          "Release grace has not yet expired"
+        ],
+        [
+          6.9,
+          1,
+          "Open door alarms after grace"
+        ],
+        [
+          7.15,
+          0,
+          "RESET silences active alarm"
+        ],
+        [
+          8.5,
+          0,
+          "Closing then releasing stays quiet"
+        ]
+      ],
+      "quiet_grace_windows": [
+        [
+          0.2,
+          6.45
+        ],
+        [
+          7.1,
+          9.3
+        ]
+      ],
+      "measure_delays": [
+        {
+          "release": 3.5,
+          "alarm_expected": true
+        }
+      ]
+    },
+    "electrical_design_sha256": "908828cb580a6b5a2b569c57662ab1ce809c3b74111bccd6bc07960131bdb0db",
+    "simulation_models_sha256": "5947f50458b9e4a0a63f4641dabaaa1d6173fca834c600486c883aad49d0b576"
+  },
+  {
+    "name": "bounce",
+    "passed": true,
+    "samples": 48854,
+    "checks": [
+      {
+        "test": "No simultaneous SET and RESET after settling",
+        "passed": true,
+        "overlap_samples": 0
+      },
+      {
+        "test": "Held button or timed grace continuously inhibits SET and silences buzzer",
+        "passed": true,
+        "start_s": 1,
+        "stop_s": 4
+      },
+      {
+        "test": "RESET release grace duration in calibrated range",
+        "passed": true,
+        "release_s": 1.1,
+        "grace_delay_s": 3.1349749499999997,
+        "trim_ohms": 80000
+      },
+      {
+        "test": "Ordinary opening outside grace triggers within 100ms",
+        "passed": true,
+        "opening_s": 0.3021,
+        "response_ms": 15.585242
+      },
+      {
+        "test": "Selected cleared initial state",
+        "passed": true,
+        "time_s": 0.19996,
+        "alarm": 0,
+        "reset_enable_V": 0.0627508679
+      },
+      {
+        "test": "Ordinary opening bounce alarms",
+        "passed": true,
+        "time_s": 0.399964197,
+        "alarm": 1,
+        "reset_enable_V": 4.76785609
+      },
+      {
+        "test": "Closing bounce retains alarm",
+        "passed": true,
+        "time_s": 0.800042346,
+        "alarm": 1,
+        "reset_enable_V": 4.80331999
+      },
+      {
+        "test": "RESET bounce clears",
+        "passed": true,
+        "time_s": 1.19997482,
+        "alarm": 0,
+        "reset_enable_V": 0.0627508597
+      },
+      {
+        "test": "Closed after grace stays quiet",
+        "passed": true,
+        "time_s": 4.49996838,
+        "alarm": 0,
+        "reset_enable_V": 0.0627508679
+      },
+      {
+        "test": "NE555 reset LOW <0.3V when cleared",
+        "passed": true,
+        "maximum_V": 0.0627536853
+      },
+      {
+        "test": "Normal green ON red OFF buzzer OFF",
+        "passed": true,
+        "green_min_mA": 1.8424636000000003,
+        "red_max_mA": 9.09090908948835e-08
+      },
+      {
+        "test": "Alarm red ON green OFF",
+        "passed": true,
+        "red_min_mA": 2.011644766666666,
+        "green_max_mA": 8.181818159007916e-08
+      },
+      {
+        "test": "Buzzer driver settled saturation <0.3V",
+        "passed": true,
+        "collector_99percent_V": 0.097128834652,
+        "maximum_settled_collector_V": 0.0971288411,
+        "output_edge_allowance_ms": 1
+      }
+    ],
+    "case": {
+      "name": "bounce",
+      "stop": 4.7,
+      "maxstep": 0.0001,
+      "door": [
+        [
+          0,
+          1
+        ],
+        [
+          0.3,
+          0
+        ],
+        [
+          0.3005,
+          1
+        ],
+        [
+          0.301,
+          0
+        ],
+        [
+          0.3016,
+          1
+        ],
+        [
+          0.3021,
+          0
+        ],
+        [
+          0.7,
+          1
+        ],
+        [
+          0.7005,
+          0
+        ],
+        [
+          0.701,
+          1
+        ]
+      ],
+      "button": [
+        [
+          0,
+          0
+        ],
+        [
+          0.9,
+          1
+        ],
+        [
+          0.9005,
+          0
+        ],
+        [
+          0.901,
+          1
+        ],
+        [
+          0.902,
+          0
+        ],
+        [
+          0.903,
+          1
+        ],
+        [
+          1.1,
+          0
+        ]
+      ],
+      "samples": [
+        [
+          0.2,
+          0,
+          "Selected cleared initial state"
+        ],
+        [
+          0.4,
+          1,
+          "Ordinary opening bounce alarms"
+        ],
+        [
+          0.8,
+          1,
+          "Closing bounce retains alarm"
+        ],
+        [
+          1.2,
+          0,
+          "RESET bounce clears"
+        ],
+        [
+          4.5,
+          0,
+          "Closed after grace stays quiet"
+        ]
+      ],
+      "quiet_grace_windows": [
+        [
+          1,
+          4
+        ]
+      ],
+      "measure_delays": [
+        {
+          "release": 1.1
+        }
+      ],
+      "ordinary_openings": [
+        0.3021
+      ]
+    },
+    "electrical_design_sha256": "908828cb580a6b5a2b569c57662ab1ce809c3b74111bccd6bc07960131bdb0db",
+    "simulation_models_sha256": "5947f50458b9e4a0a63f4641dabaaa1d6173fca834c600486c883aad49d0b576"
+  },
+  {
+    "name": "slow_timing_high_load",
+    "passed": true,
+    "samples": 39138,
+    "checks": [
+      {
+        "test": "No simultaneous SET and RESET after settling",
+        "passed": true,
+        "overlap_samples": 0
+      },
+      {
+        "test": "Held button or timed grace continuously inhibits SET and silences buzzer",
+        "passed": true,
+        "start_s": 4.6,
+        "stop_s": 7.65
+      },
+      {
+        "test": "RESET release grace duration in calibrated range",
+        "passed": true,
+        "release_s": 4.7,
+        "grace_delay_s": 3.28727867,
+        "trim_ohms": 40000
+      },
+      {
+        "test": "Open door alarms only after more than 3 seconds from RESET release",
+        "passed": true,
+        "release_to_alarm_s": 3.29703415
+      },
+      {
+        "test": "Ordinary opening outside grace triggers within 100ms",
+        "passed": true,
+        "opening_s": 0.5,
+        "response_ms": 19.121925999999956
+      },
+      {
+        "test": "Selected initial normal",
+        "passed": true,
+        "time_s": 0.30007,
+        "alarm": 0,
+        "reset_enable_V": 0.0649254554
+      },
+      {
+        "test": "Low supply ordinary alarm",
+        "passed": true,
+        "time_s": 0.700074279,
+        "alarm": 1,
+        "reset_enable_V": 4.22944444
+      },
+      {
+        "test": "Low supply before 3 seconds",
+        "passed": true,
+        "time_s": 7.60002854,
+        "alarm": 0,
+        "reset_enable_V": 0.0649250647
+      },
+      {
+        "test": "Low supply calibrated grace expired",
+        "passed": true,
+        "time_s": 8.19992259,
+        "alarm": 1,
+        "reset_enable_V": 4.22944911
+      },
+      {
+        "test": "NE555 reset LOW <0.3V when cleared",
+        "passed": true,
+        "maximum_V": 0.0649282403
+      },
+      {
+        "test": "Normal green ON red OFF buzzer OFF",
+        "passed": true,
+        "green_min_mA": 1.6761101920192019,
+        "red_max_mA": 7.800780030598787e-08
+      },
+      {
+        "test": "Alarm red ON green OFF",
+        "passed": true,
+        "red_min_mA": 1.8437941434143417,
+        "green_max_mA": 7.800780083894821e-08
+      },
+      {
+        "test": "Buzzer driver settled saturation <0.3V",
+        "passed": true,
+        "collector_99percent_V": 0.095227925647,
+        "maximum_settled_collector_V": 0.0952279403,
+        "output_edge_allowance_ms": 1
+      },
+      {
+        "test": "Astable oscillation frequency and duty",
+        "passed": true,
+        "frequency_Hz": 1.5699227911971292,
+        "duty_percent": 56.5932188754957,
+        "period_s": 0.6369739999999999
+      }
+    ],
+    "case": {
+      "name": "slow_timing_high_load",
+      "stop": 9,
+      "supply": 8.5,
+      "rscale": 1.01,
+      "cscale": 1.2,
+      "cmos_rout": 1000,
+      "trim_ohms": 40000,
+      "door": [
+        [
+          0,
+          1
+        ],
+        [
+          0.5,
+          0
+        ]
+      ],
+      "button": [
+        [
+          0,
+          0
+        ],
+        [
+          4.5,
+          1
+        ],
+        [
+          4.7,
+          0
+        ]
+      ],
+      "samples": [
+        [
+          0.3,
+          0,
+          "Selected initial normal"
+        ],
+        [
+          0.7,
+          1,
+          "Low supply ordinary alarm"
+        ],
+        [
+          7.6,
+          0,
+          "Low supply before 3 seconds"
+        ],
+        [
+          8.2,
+          1,
+          "Low supply calibrated grace expired"
+        ]
+      ],
+      "oscillation_windows": [
+        [
+          1,
+          4.3
+        ]
+      ],
+      "quiet_grace_windows": [
+        [
+          4.6,
+          7.65
+        ]
+      ],
+      "measure_delays": [
+        {
+          "release": 4.7,
+          "alarm_expected": true
+        }
+      ],
+      "ordinary_openings": [
+        0.5
+      ]
+    },
+    "electrical_design_sha256": "908828cb580a6b5a2b569c57662ab1ce809c3b74111bccd6bc07960131bdb0db",
+    "simulation_models_sha256": "5947f50458b9e4a0a63f4641dabaaa1d6173fca834c600486c883aad49d0b576"
+  },
+  {
+    "name": "fast_timing",
+    "passed": true,
+    "samples": 39394,
+    "checks": [
+      {
+        "test": "No simultaneous SET and RESET after settling",
+        "passed": true,
+        "overlap_samples": 0
+      },
+      {
+        "test": "Held button or timed grace continuously inhibits SET and silences buzzer",
+        "passed": true,
+        "start_s": 4.6,
+        "stop_s": 7.65
+      },
+      {
+        "test": "RESET release grace duration in calibrated range",
+        "passed": true,
+        "release_s": 4.7,
+        "grace_delay_s": 3.1555794299999995,
+        "trim_ohms": 160000
+      },
+      {
+        "test": "Open door alarms only after more than 3 seconds from RESET release",
+        "passed": true,
+        "release_to_alarm_s": 3.1620133
+      },
+      {
+        "test": "Ordinary opening outside grace triggers within 100ms",
+        "passed": true,
+        "opening_s": 0.5,
+        "response_ms": 12.580189999999991
+      },
+      {
+        "test": "Selected initial normal",
+        "passed": true,
+        "time_s": 0.30007,
+        "alarm": 0,
+        "reset_enable_V": 0.0618507234
+      },
+      {
+        "test": "High supply ordinary alarm",
+        "passed": true,
+        "time_s": 0.699894845,
+        "alarm": 1,
+        "reset_enable_V": 5.30638604
+      },
+      {
+        "test": "High supply before 3 seconds",
+        "passed": true,
+        "time_s": 7.6000793,
+        "alarm": 0,
+        "reset_enable_V": 0.0618504093
+      },
+      {
+        "test": "High supply calibrated grace expired",
+        "passed": true,
+        "time_s": 8.20007445,
+        "alarm": 1,
+        "reset_enable_V": 5.30642107
+      },
+      {
+        "test": "NE555 reset LOW <0.3V when cleared",
+        "passed": true,
+        "maximum_V": 0.0618531253
+      },
+      {
+        "test": "Normal green ON red OFF buzzer OFF",
+        "passed": true,
+        "green_min_mA": 2.012069048056321,
+        "red_max_mA": 8.264462841249407e-08
+      },
+      {
+        "test": "Alarm red ON green OFF",
+        "passed": true,
+        "red_min_mA": 2.182635644322008,
+        "green_max_mA": 7.958371600741181e-08
+      },
+      {
+        "test": "Buzzer driver settled saturation <0.3V",
+        "passed": true,
+        "collector_99percent_V": 0.09907661702500001,
+        "maximum_settled_collector_V": 0.0990766247,
+        "output_edge_allowance_ms": 1
+      },
+      {
+        "test": "Astable oscillation frequency and duty",
+        "passed": true,
+        "frequency_Hz": 2.4017055760182213,
+        "duty_percent": 56.59343714257366,
+        "period_s": 0.4163707699999999
+      }
+    ],
+    "case": {
+      "name": "fast_timing",
+      "stop": 8.8,
+      "supply": 9.5,
+      "rscale": 0.99,
+      "cscale": 0.8,
+      "trim_ohms": 160000,
+      "door": [
+        [
+          0,
+          1
+        ],
+        [
+          0.5,
+          0
+        ]
+      ],
+      "button": [
+        [
+          0,
+          0
+        ],
+        [
+          4.5,
+          1
+        ],
+        [
+          4.7,
+          0
+        ]
+      ],
+      "samples": [
+        [
+          0.3,
+          0,
+          "Selected initial normal"
+        ],
+        [
+          0.7,
+          1,
+          "High supply ordinary alarm"
+        ],
+        [
+          7.6,
+          0,
+          "High supply before 3 seconds"
+        ],
+        [
+          8.2,
+          1,
+          "High supply calibrated grace expired"
+        ]
+      ],
+      "oscillation_windows": [
+        [
+          1,
+          4.3
+        ]
+      ],
+      "quiet_grace_windows": [
+        [
+          4.6,
+          7.65
+        ]
+      ],
+      "measure_delays": [
+        {
+          "release": 4.7,
+          "alarm_expected": true
+        }
+      ],
+      "ordinary_openings": [
+        0.5
+      ]
+    },
+    "electrical_design_sha256": "908828cb580a6b5a2b569c57662ab1ce809c3b74111bccd6bc07960131bdb0db",
+    "simulation_models_sha256": "5947f50458b9e4a0a63f4641dabaaa1d6173fca834c600486c883aad49d0b576"
+  },
+  {
+    "name": "interlock_worst_rc",
+    "passed": true,
+    "samples": 95791,
+    "checks": [
+      {
+        "test": "No simultaneous SET and RESET after settling",
+        "passed": true,
+        "overlap_samples": 0
+      },
+      {
+        "test": "Positive measured SET/RESET dead time in transient model",
+        "passed": true,
+        "minimum_deadtime_ms": 6.90251999999969
+      },
+      {
+        "test": "Held button or timed grace continuously inhibits SET and silences buzzer",
+        "passed": true,
+        "start_s": 0.2,
+        "stop_s": 6.45
+      },
+      {
+        "test": "Held button or timed grace continuously inhibits SET and silences buzzer",
+        "passed": true,
+        "start_s": 7.1,
+        "stop_s": 9.3
+      },
+      {
+        "test": "RESET release grace duration in calibrated range",
+        "passed": true,
+        "release_s": 3.5,
+        "grace_delay_s": 3.12157604,
+        "trim_ohms": 80000
+      },
+      {
+        "test": "Open door alarms only after more than 3 seconds from RESET release",
+        "passed": true,
+        "release_to_alarm_s": 3.1309716400000003
+      },
+      {
+        "test": "Initialization",
+        "passed": true,
+        "time_s": 0.199954792,
+        "alarm": 0,
+        "reset_enable_V": 0.0671508252
+      },
+      {
+        "test": "Held RESET suppresses opening",
+        "passed": true,
+        "time_s": 1.19996916,
+        "alarm": 0,
+        "reset_enable_V": 0.0671504857
+      },
+      {
+        "test": "Holding longer than 3s stays quiet",
+        "passed": true,
+        "time_s": 3.19996916,
+        "alarm": 0,
+        "reset_enable_V": 0.0671504857
+      },
+      {
+        "test": "Release grace has not yet expired",
+        "passed": true,
+        "time_s": 6.39997591,
+        "alarm": 0,
+        "reset_enable_V": 0.0671469206
+      },
+      {
+        "test": "Open door alarms after grace",
+        "passed": true,
+        "time_s": 6.8999693,
+        "alarm": 1,
+        "reset_enable_V": 4.26946495
+      },
+      {
+        "test": "RESET silences active alarm",
+        "passed": true,
+        "time_s": 7.15001023,
+        "alarm": 0,
+        "reset_enable_V": 0.0671504864
+      },
+      {
+        "test": "Closing then releasing stays quiet",
+        "passed": true,
+        "time_s": 8.49997466,
+        "alarm": 0,
+        "reset_enable_V": 0.0671473082
+      },
+      {
+        "test": "NE555 reset LOW <0.3V when cleared",
+        "passed": true,
+        "maximum_V": 0.0671508288
+      },
+      {
+        "test": "Normal green ON red OFF buzzer OFF",
+        "passed": true,
+        "green_min_mA": 1.6921293969696969,
+        "red_max_mA": 9.09090908948835e-08
+      },
+      {
+        "test": "Alarm red ON green OFF",
+        "passed": true,
+        "red_min_mA": 1.8613461696969698,
+        "green_max_mA": 8.181818212836912e-08
+      },
+      {
+        "test": "Buzzer driver settled saturation <0.3V",
+        "passed": true,
+        "collector_99percent_V": 0.097190406592,
+        "maximum_settled_collector_V": 0.0971904115,
+        "output_edge_allowance_ms": 1
+      }
+    ],
+    "case": {
+      "name": "interlock_worst_rc",
+      "stop": 9.4,
+      "maxstep": 0.0001,
+      "door": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          7.2,
+          1
+        ]
+      ],
+      "button": [
+        [
+          0,
+          0
+        ],
+        [
+          0.1,
+          1
+        ],
+        [
+          3.5,
+          0
+        ],
+        [
+          7,
+          1
+        ],
+        [
+          7.3,
+          0
+        ]
+      ],
+      "samples": [
+        [
+          0.2,
+          0,
+          "Initialization"
+        ],
+        [
+          1.2,
+          0,
+          "Held RESET suppresses opening"
+        ],
+        [
+          3.2,
+          0,
+          "Holding longer than 3s stays quiet"
+        ],
+        [
+          6.4,
+          0,
+          "Release grace has not yet expired"
+        ],
+        [
+          6.9,
+          1,
+          "Open door alarms after grace"
+        ],
+        [
+          7.15,
+          0,
+          "RESET silences active alarm"
+        ],
+        [
+          8.5,
+          0,
+          "Closing then releasing stays quiet"
+        ]
+      ],
+      "quiet_grace_windows": [
+        [
+          0.2,
+          6.45
+        ],
+        [
+          7.1,
+          9.3
+        ]
+      ],
+      "measure_delays": [
+        {
+          "release": 3.5,
+          "alarm_expected": true
+        }
+      ],
+      "supply": 8.5,
+      "gate_rout": 5000,
+      "cmos_rout": 1000,
+      "bjt_beta": 50,
+      "resistor_factors": {
+        "R3": 0.99,
+        "R6": 0.99,
+        "R4": 1.01,
+        "R7": 1.01
+      },
+      "capacitor_factors": {
+        "C1": 1.1,
+        "C2": 1.1,
+        "C3": 0.9
+      }
+    },
+    "electrical_design_sha256": "908828cb580a6b5a2b569c57662ab1ce809c3b74111bccd6bc07960131bdb0db",
+    "simulation_models_sha256": "5947f50458b9e4a0a63f4641dabaaa1d6173fca834c600486c883aad49d0b576"
+  },
+  {
+    "name": "initial_alarm_state",
+    "passed": true,
+    "samples": 19535,
+    "checks": [
+      {
+        "test": "No simultaneous SET and RESET after settling",
+        "passed": true,
+        "overlap_samples": 0
+      },
+      {
+        "test": "RESET release grace duration in calibrated range",
+        "passed": true,
+        "release_s": 0.35,
+        "grace_delay_s": 3.13509874,
+        "trim_ohms": 80000
+      },
+      {
+        "test": "Ordinary opening outside grace triggers within 100ms",
+        "passed": true,
+        "opening_s": 4,
+        "response_ms": 15.818539999999714
+      },
+      {
+        "test": "Possible initial alarm state",
+        "passed": true,
+        "time_s": 0.100115463,
+        "alarm": 1,
+        "reset_enable_V": 4.76779136
+      },
+      {
+        "test": "Manual RESET clears",
+        "passed": true,
+        "time_s": 0.400098608,
+        "alarm": 0,
+        "reset_enable_V": 0.0627508613
+      },
+      {
+        "test": "Startup release grace",
+        "passed": true,
+        "time_s": 3.30009861,
+        "alarm": 0,
+        "reset_enable_V": 0.0627508056
+      },
+      {
+        "test": "Ordinary opening after initialization",
+        "passed": true,
+        "time_s": 4.20009047,
+        "alarm": 1,
+        "reset_enable_V": 4.76788483
+      },
+      {
+        "test": "NE555 reset LOW <0.3V when cleared",
+        "passed": true,
+        "maximum_V": 0.0627537251
+      },
+      {
+        "test": "Normal green ON red OFF buzzer OFF",
+        "passed": true,
+        "green_min_mA": 1.842456221212121,
+        "red_max_mA": 8.787878761385207e-08
+      },
+      {
+        "test": "Alarm red ON green OFF",
+        "passed": true,
+        "red_min_mA": 2.0114309424242425,
+        "green_max_mA": 8.48484848711106e-08
+      },
+      {
+        "test": "Buzzer driver settled saturation <0.3V",
+        "passed": true,
+        "collector_99percent_V": 0.09712860569,
+        "maximum_settled_collector_V": 0.0971286125,
+        "output_edge_allowance_ms": 1
+      }
+    ],
+    "case": {
+      "name": "initial_alarm_state",
+      "stop": 4.5,
+      "initial_alarm": 1,
+      "skip_op": true,
+      "door": [
+        [
+          0,
+          1
+        ],
+        [
+          4,
+          0
+        ]
+      ],
+      "button": [
+        [
+          0,
+          0
+        ],
+        [
+          0.15,
+          1
+        ],
+        [
+          0.35,
+          0
+        ]
+      ],
+      "samples": [
+        [
+          0.1,
+          1,
+          "Possible initial alarm state"
+        ],
+        [
+          0.4,
+          0,
+          "Manual RESET clears"
+        ],
+        [
+          3.3,
+          0,
+          "Startup release grace"
+        ],
+        [
+          4.2,
+          1,
+          "Ordinary opening after initialization"
+        ]
+      ],
+      "measure_delays": [
+        {
+          "release": 0.35
+        }
+      ],
+      "ordinary_openings": [
+        4
+      ]
+    },
+    "electrical_design_sha256": "908828cb580a6b5a2b569c57662ab1ce809c3b74111bccd6bc07960131bdb0db",
+    "simulation_models_sha256": "5947f50458b9e4a0a63f4641dabaaa1d6173fca834c600486c883aad49d0b576"
+  },
+  {
+    "name": "door_open_initially",
+    "passed": true,
+    "samples": 22211,
+    "checks": [
+      {
+        "test": "No simultaneous SET and RESET after settling",
+        "passed": true,
+        "overlap_samples": 0
+      },
+      {
+        "test": "Held button or timed grace continuously inhibits SET and silences buzzer",
+        "passed": true,
+        "start_s": 0.22,
+        "stop_s": 3.3
+      },
+      {
+        "test": "RESET release grace duration in calibrated range",
+        "passed": true,
+        "release_s": 0.35,
+        "grace_delay_s": 3.13509876,
+        "trim_ohms": 80000
+      },
+      {
+        "test": "Open door alarms only after more than 3 seconds from RESET release",
+        "passed": true,
+        "release_to_alarm_s": 3.14329575
+      },
+      {
+        "test": "Initially open door sets alarm",
+        "passed": true,
+        "time_s": 0.0999006516,
+        "alarm": 1,
+        "reset_enable_V": 4.76786142
+      },
+      {
+        "test": "RESET silences initially open door",
+        "passed": true,
+        "time_s": 0.250077779,
+        "alarm": 0,
+        "reset_enable_V": 0.0627534091
+      },
+      {
+        "test": "Open door quiet during grace",
+        "passed": true,
+        "time_s": 3.20009863,
+        "alarm": 0,
+        "reset_enable_V": 0.0627505189
+      },
+      {
+        "test": "Open door re-alarms after grace",
+        "passed": true,
+        "time_s": 3.8001006,
+        "alarm": 1,
+        "reset_enable_V": 4.76791146
+      },
+      {
+        "test": "Closing retains alarm",
+        "passed": true,
+        "time_s": 4.19989858,
+        "alarm": 1,
+        "reset_enable_V": 4.76781383
+      },
+      {
+        "test": "RESET clears",
+        "passed": true,
+        "time_s": 4.70009861,
+        "alarm": 0,
+        "reset_enable_V": 0.0627508569
+      },
+      {
+        "test": "NE555 reset LOW <0.3V when cleared",
+        "passed": true,
+        "maximum_V": 0.0627537266
+      },
+      {
+        "test": "Normal green ON red OFF buzzer OFF",
+        "passed": true,
+        "green_min_mA": 1.8424559484848488,
+        "red_max_mA": 8.787878815214202e-08
+      },
+      {
+        "test": "Alarm red ON green OFF",
+        "passed": true,
+        "red_min_mA": 2.0114400969696966,
+        "green_max_mA": 8.48484848711106e-08
+      },
+      {
+        "test": "Buzzer driver settled saturation <0.3V",
+        "passed": true,
+        "collector_99percent_V": 0.097129234204,
+        "maximum_settled_collector_V": 0.0971292477,
+        "output_edge_allowance_ms": 1
+      }
+    ],
+    "case": {
+      "name": "door_open_initially",
+      "stop": 4.9,
+      "skip_op": true,
+      "door": [
+        [
+          0,
+          0
+        ],
+        [
+          4,
+          1
+        ]
+      ],
+      "button": [
+        [
+          0,
+          0
+        ],
+        [
+          0.15,
+          1
+        ],
+        [
+          0.35,
+          0
+        ],
+        [
+          4.3,
+          1
+        ],
+        [
+          4.5,
+          0
+        ]
+      ],
+      "samples": [
+        [
+          0.1,
+          1,
+          "Initially open door sets alarm"
+        ],
+        [
+          0.25,
+          0,
+          "RESET silences initially open door"
+        ],
+        [
+          3.2,
+          0,
+          "Open door quiet during grace"
+        ],
+        [
+          3.8,
+          1,
+          "Open door re-alarms after grace"
+        ],
+        [
+          4.2,
+          1,
+          "Closing retains alarm"
+        ],
+        [
+          4.7,
+          0,
+          "RESET clears"
+        ]
+      ],
+      "quiet_grace_windows": [
+        [
+          0.22,
+          3.3
+        ]
+      ],
+      "measure_delays": [
+        {
+          "release": 0.35,
+          "alarm_expected": true
+        }
+      ]
+    },
+    "electrical_design_sha256": "908828cb580a6b5a2b569c57662ab1ce809c3b74111bccd6bc07960131bdb0db",
+    "simulation_models_sha256": "5947f50458b9e4a0a63f4641dabaaa1d6173fca834c600486c883aad49d0b576"
+  },
+  {
+    "name": "randomized_sequence",
+    "passed": true,
+    "samples": 285530,
+    "checks": [
+      {
+        "test": "No simultaneous SET and RESET after settling",
+        "passed": true,
+        "overlap_samples": 0
+      },
+      {
+        "test": "Random door/RESET action 1",
+        "passed": true,
+        "time_s": 0.55007437,
+        "alarm": 0,
+        "reset_enable_V": 0.0627508679
+      },
+      {
+        "test": "Random door/RESET action 2",
+        "passed": true,
+        "time_s": 5.05007437,
+        "alarm": 0,
+        "reset_enable_V": 0.0627508679
+      },
+      {
+        "test": "Random door/RESET action 3",
+        "passed": true,
+        "time_s": 9.54996367,
+        "alarm": 1,
+        "reset_enable_V": 4.76788484
+      },
+      {
+        "test": "Random door/RESET action 4",
+        "passed": true,
+        "time_s": 14.049973,
+        "alarm": 1,
+        "reset_enable_V": 4.80331999
+      },
+      {
+        "test": "Random door/RESET action 5",
+        "passed": true,
+        "time_s": 18.5498681,
+        "alarm": 1,
+        "reset_enable_V": 4.76782842
+      },
+      {
+        "test": "Random door/RESET action 6",
+        "passed": true,
+        "time_s": 23.0501331,
+        "alarm": 1,
+        "reset_enable_V": 4.80331993
+      },
+      {
+        "test": "Random door/RESET action 7",
+        "passed": true,
+        "time_s": 27.5500129,
+        "alarm": 0,
+        "reset_enable_V": 0.062753681
+      },
+      {
+        "test": "Random door/RESET action 8",
+        "passed": true,
+        "time_s": 32.0500737,
+        "alarm": 0,
+        "reset_enable_V": 0.0627534073
+      },
+      {
+        "test": "Random door/RESET action 9",
+        "passed": true,
+        "time_s": 36.5500744,
+        "alarm": 0,
+        "reset_enable_V": 0.0627534073
+      },
+      {
+        "test": "Random door/RESET action 10",
+        "passed": true,
+        "time_s": 41.0500744,
+        "alarm": 0,
+        "reset_enable_V": 0.0627534073
+      },
+      {
+        "test": "Random door/RESET action 11",
+        "passed": true,
+        "time_s": 45.5500744,
+        "alarm": 0,
+        "reset_enable_V": 0.0627534073
+      },
+      {
+        "test": "Random door/RESET action 12",
+        "passed": true,
+        "time_s": 50.0501579,
+        "alarm": 0,
+        "reset_enable_V": 0.0627505693
+      },
+      {
+        "test": "Random door/RESET action 13",
+        "passed": true,
+        "time_s": 54.5497589,
+        "alarm": 0,
+        "reset_enable_V": 0.0627536798
+      },
+      {
+        "test": "Random door/RESET action 14",
+        "passed": true,
+        "time_s": 59.0501577,
+        "alarm": 0,
+        "reset_enable_V": 0.0627508568
+      },
+      {
+        "test": "Random door/RESET action 15",
+        "passed": true,
+        "time_s": 63.5497972,
+        "alarm": 0,
+        "reset_enable_V": 0.0627534074
+      },
+      {
+        "test": "Random door/RESET action 16",
+        "passed": true,
+        "time_s": 68.0499046,
+        "alarm": 0,
+        "reset_enable_V": 0.0627536799
+      },
+      {
+        "test": "Random door/RESET action 17",
+        "passed": true,
+        "time_s": 72.5501578,
+        "alarm": 0,
+        "reset_enable_V": 0.0627508568
+      },
+      {
+        "test": "Random door/RESET action 18",
+        "passed": true,
+        "time_s": 77.0498121,
+        "alarm": 0,
+        "reset_enable_V": 0.06275368
+      },
+      {
+        "test": "Random door/RESET action 19",
+        "passed": true,
+        "time_s": 81.5500744,
+        "alarm": 0,
+        "reset_enable_V": 0.0627536799
+      },
+      {
+        "test": "Random door/RESET action 20",
+        "passed": true,
+        "time_s": 86.0500737,
+        "alarm": 0,
+        "reset_enable_V": 0.0627534073
+      },
+      {
+        "test": "Random door/RESET action 21",
+        "passed": true,
+        "time_s": 90.5500744,
+        "alarm": 0,
+        "reset_enable_V": 0.0627534073
+      },
+      {
+        "test": "Random door/RESET action 22",
+        "passed": true,
+        "time_s": 95.0501578,
+        "alarm": 0,
+        "reset_enable_V": 0.0627505693
+      },
+      {
+        "test": "Random door/RESET action 23",
+        "passed": true,
+        "time_s": 99.549979,
+        "alarm": 1,
+        "reset_enable_V": 4.80331995
+      },
+      {
+        "test": "Random door/RESET action 24",
+        "passed": true,
+        "time_s": 104.050192,
+        "alarm": 1,
+        "reset_enable_V": 4.76790556
+      },
+      {
+        "test": "Random door/RESET action 25",
+        "passed": true,
+        "time_s": 108.549979,
+        "alarm": 1,
+        "reset_enable_V": 4.80331989
+      },
+      {
+        "test": "Random door/RESET action 26",
+        "passed": true,
+        "time_s": 113.050055,
+        "alarm": 0,
+        "reset_enable_V": 0.0627536811
+      },
+      {
+        "test": "Random door/RESET action 27",
+        "passed": true,
+        "time_s": 117.550074,
+        "alarm": 0,
+        "reset_enable_V": 0.0627534073
+      },
+      {
+        "test": "Random door/RESET action 28",
+        "passed": true,
+        "time_s": 122.050074,
+        "alarm": 0,
+        "reset_enable_V": 0.0627534073
+      },
+      {
+        "test": "Random door/RESET action 29",
+        "passed": true,
+        "time_s": 126.549982,
+        "alarm": 0,
+        "reset_enable_V": 0.0627508568
+      },
+      {
+        "test": "Random door/RESET action 30",
+        "passed": true,
+        "time_s": 131.049872,
+        "alarm": 1,
+        "reset_enable_V": 4.76788482
+      },
+      {
+        "test": "NE555 reset LOW <0.3V when cleared",
+        "passed": true,
+        "maximum_V": 0.0627537084
+      },
+      {
+        "test": "Normal green ON red OFF buzzer OFF",
+        "passed": true,
+        "green_min_mA": 1.8424592212121216,
+        "red_max_mA": 6.666666679979189e-08
+      },
+      {
+        "test": "Alarm red ON green OFF",
+        "passed": true,
+        "red_min_mA": 2.0114425181818176,
+        "green_max_mA": 7.27272728235648e-08
+      },
+      {
+        "test": "Buzzer driver settled saturation <0.3V",
+        "passed": true,
+        "collector_99percent_V": 0.09712971137200001,
+        "maximum_settled_collector_V": 0.0971298219,
+        "output_edge_allowance_ms": 1
+      }
+    ],
+    "case": {
+      "name": "randomized_sequence",
+      "stop": 132,
+      "door": [
+        [
+          0,
+          1
+        ],
+        [
+          0.35,
+          1
+        ],
+        [
+          4.85,
+          1
+        ],
+        [
+          9.35,
+          0
+        ],
+        [
+          13.85,
+          1
+        ],
+        [
+          18.35,
+          1
+        ],
+        [
+          22.85,
+          1
+        ],
+        [
+          27.35,
+          1
+        ],
+        [
+          31.85,
+          0
+        ],
+        [
+          36.35,
+          0
+        ],
+        [
+          40.85,
+          0
+        ],
+        [
+          45.35,
+          0
+        ],
+        [
+          49.85,
+          0
+        ],
+        [
+          54.35,
+          1
+        ],
+        [
+          58.85,
+          1
+        ],
+        [
+          63.35,
+          0
+        ],
+        [
+          67.85,
+          1
+        ],
+        [
+          72.35,
+          1
+        ],
+        [
+          76.85,
+          1
+        ],
+        [
+          81.35,
+          1
+        ],
+        [
+          85.85,
+          0
+        ],
+        [
+          90.35,
+          0
+        ],
+        [
+          94.85,
+          0
+        ],
+        [
+          99.35,
+          1
+        ],
+        [
+          103.85,
+          0
+        ],
+        [
+          108.35,
+          1
+        ],
+        [
+          112.85,
+          1
+        ],
+        [
+          117.35,
+          0
+        ],
+        [
+          121.85,
+          0
+        ],
+        [
+          126.35,
+          1
+        ],
+        [
+          130.85,
+          0
+        ]
+      ],
+      "button": [
+        [
+          0,
+          0
+        ],
+        [
+          0.35,
+          0
+        ],
+        [
+          4.85,
+          0
+        ],
+        [
+          9.35,
+          0
+        ],
+        [
+          13.85,
+          0
+        ],
+        [
+          18.35,
+          0
+        ],
+        [
+          22.85,
+          0
+        ],
+        [
+          27.35,
+          1
+        ],
+        [
+          31.85,
+          1
+        ],
+        [
+          36.35,
+          1
+        ],
+        [
+          40.85,
+          1
+        ],
+        [
+          45.35,
+          1
+        ],
+        [
+          49.85,
+          0
+        ],
+        [
+          54.35,
+          1
+        ],
+        [
+          58.85,
+          0
+        ],
+        [
+          63.35,
+          1
+        ],
+        [
+          67.85,
+          1
+        ],
+        [
+          72.35,
+          0
+        ],
+        [
+          76.85,
+          1
+        ],
+        [
+          81.35,
+          1
+        ],
+        [
+          85.85,
+          1
+        ],
+        [
+          90.35,
+          1
+        ],
+        [
+          94.85,
+          0
+        ],
+        [
+          99.35,
+          0
+        ],
+        [
+          103.85,
+          0
+        ],
+        [
+          108.35,
+          0
+        ],
+        [
+          112.85,
+          1
+        ],
+        [
+          117.35,
+          1
+        ],
+        [
+          121.85,
+          1
+        ],
+        [
+          126.35,
+          0
+        ],
+        [
+          130.85,
+          0
+        ]
+      ],
+      "samples": [
+        [
+          0.55,
+          0,
+          "Random door/RESET action 1"
+        ],
+        [
+          5.05,
+          0,
+          "Random door/RESET action 2"
+        ],
+        [
+          9.549999999999999,
+          1,
+          "Random door/RESET action 3"
+        ],
+        [
+          14.049999999999999,
+          1,
+          "Random door/RESET action 4"
+        ],
+        [
+          18.55,
+          1,
+          "Random door/RESET action 5"
+        ],
+        [
+          23.05,
+          1,
+          "Random door/RESET action 6"
+        ],
+        [
+          27.55,
+          0,
+          "Random door/RESET action 7"
+        ],
+        [
+          32.050000000000004,
+          0,
+          "Random door/RESET action 8"
+        ],
+        [
+          36.550000000000004,
+          0,
+          "Random door/RESET action 9"
+        ],
+        [
+          41.050000000000004,
+          0,
+          "Random door/RESET action 10"
+        ],
+        [
+          45.550000000000004,
+          0,
+          "Random door/RESET action 11"
+        ],
+        [
+          50.050000000000004,
+          0,
+          "Random door/RESET action 12"
+        ],
+        [
+          54.550000000000004,
+          0,
+          "Random door/RESET action 13"
+        ],
+        [
+          59.050000000000004,
+          0,
+          "Random door/RESET action 14"
+        ],
+        [
+          63.550000000000004,
+          0,
+          "Random door/RESET action 15"
+        ],
+        [
+          68.05,
+          0,
+          "Random door/RESET action 16"
+        ],
+        [
+          72.55,
+          0,
+          "Random door/RESET action 17"
+        ],
+        [
+          77.05,
+          0,
+          "Random door/RESET action 18"
+        ],
+        [
+          81.55,
+          0,
+          "Random door/RESET action 19"
+        ],
+        [
+          86.05,
+          0,
+          "Random door/RESET action 20"
+        ],
+        [
+          90.55,
+          0,
+          "Random door/RESET action 21"
+        ],
+        [
+          95.05,
+          0,
+          "Random door/RESET action 22"
+        ],
+        [
+          99.55,
+          1,
+          "Random door/RESET action 23"
+        ],
+        [
+          104.05,
+          1,
+          "Random door/RESET action 24"
+        ],
+        [
+          108.55,
+          1,
+          "Random door/RESET action 25"
+        ],
+        [
+          113.05,
+          0,
+          "Random door/RESET action 26"
+        ],
+        [
+          117.55,
+          0,
+          "Random door/RESET action 27"
+        ],
+        [
+          122.05,
+          0,
+          "Random door/RESET action 28"
+        ],
+        [
+          126.55,
+          0,
+          "Random door/RESET action 29"
+        ],
+        [
+          131.04999999999998,
+          1,
+          "Random door/RESET action 30"
+        ]
+      ],
+      "maxstep": 0.0005,
+      "step": 0.0005,
+      "integration_method": "trap"
+    },
+    "electrical_design_sha256": "908828cb580a6b5a2b569c57662ab1ce809c3b74111bccd6bc07960131bdb0db",
+    "simulation_models_sha256": "5947f50458b9e4a0a63f4641dabaaa1d6173fca834c600486c883aad49d0b576"
+  },
+  {
+    "name": "bypass_contact_bounce",
+    "passed": true,
+    "samples": 51585,
+    "checks": [
+      {
+        "test": "No simultaneous SET and RESET after settling",
+        "passed": true,
+        "overlap_samples": 0
+      },
+      {
+        "test": "Held button or timed grace continuously inhibits SET and silences buzzer",
+        "passed": true,
+        "start_s": 0.2,
+        "stop_s": 3.8
+      },
+      {
+        "test": "RESET release grace duration in calibrated range",
+        "passed": true,
+        "release_s": 0.903,
+        "grace_delay_s": 3.12846919,
+        "trim_ohms": 80000
+      },
+      {
+        "test": "Ordinary opening outside grace triggers within 100ms",
+        "passed": true,
+        "opening_s": 4.5,
+        "response_ms": 15.585159999999654
+      },
+      {
+        "test": "Opening bounce suppressed while held",
+        "passed": true,
+        "time_s": 0.399969157,
+        "alarm": 0,
+        "reset_enable_V": 0.0627534073
+      },
+      {
+        "test": "Closing bounce suppressed while held",
+        "passed": true,
+        "time_s": 0.800023338,
+        "alarm": 0,
+        "reset_enable_V": 0.0627536799
+      },
+      {
+        "test": "Release bounce retains grace",
+        "passed": true,
+        "time_s": 3.69996907,
+        "alarm": 0,
+        "reset_enable_V": 0.0627508073
+      },
+      {
+        "test": "Closed after grace remains quiet",
+        "passed": true,
+        "time_s": 4.19996263,
+        "alarm": 0,
+        "reset_enable_V": 0.0627508679
+      },
+      {
+        "test": "Next ordinary opening alarms",
+        "passed": true,
+        "time_s": 4.70004703,
+        "alarm": 1,
+        "reset_enable_V": 4.76788487
+      },
+      {
+        "test": "NE555 reset LOW <0.3V when cleared",
+        "passed": true,
+        "maximum_V": 0.0627536848
+      },
+      {
+        "test": "Normal green ON red OFF buzzer OFF",
+        "passed": true,
+        "green_min_mA": 1.8424634939393936,
+        "red_max_mA": 1.818181860960866e-08
+      },
+      {
+        "test": "Alarm red ON green OFF",
+        "passed": true,
+        "red_min_mA": 2.0116447575757577,
+        "green_max_mA": 8.181818212836912e-08
+      },
+      {
+        "test": "Buzzer driver settled saturation <0.3V",
+        "passed": true,
+        "collector_99percent_V": 0.09712866458,
+        "maximum_settled_collector_V": 0.0971286698,
+        "output_edge_allowance_ms": 1
+      }
+    ],
+    "case": {
+      "name": "bypass_contact_bounce",
+      "stop": 5,
+      "maxstep": 0.0001,
+      "door": [
+        [
+          0,
+          1
+        ],
+        [
+          0.3,
+          0
+        ],
+        [
+          0.3005,
+          1
+        ],
+        [
+          0.301,
+          0
+        ],
+        [
+          0.302,
+          1
+        ],
+        [
+          0.303,
+          0
+        ],
+        [
+          0.65,
+          1
+        ],
+        [
+          0.6505,
+          0
+        ],
+        [
+          0.651,
+          1
+        ],
+        [
+          0.652,
+          0
+        ],
+        [
+          0.653,
+          1
+        ],
+        [
+          4.5,
+          0
+        ]
+      ],
+      "button": [
+        [
+          0,
+          0
+        ],
+        [
+          0.1,
+          1
+        ],
+        [
+          0.9,
+          0
+        ],
+        [
+          0.9005,
+          1
+        ],
+        [
+          0.901,
+          0
+        ],
+        [
+          0.902,
+          1
+        ],
+        [
+          0.903,
+          0
+        ]
+      ],
+      "samples": [
+        [
+          0.4,
+          0,
+          "Opening bounce suppressed while held"
+        ],
+        [
+          0.8,
+          0,
+          "Closing bounce suppressed while held"
+        ],
+        [
+          3.7,
+          0,
+          "Release bounce retains grace"
+        ],
+        [
+          4.2,
+          0,
+          "Closed after grace remains quiet"
+        ],
+        [
+          4.7,
+          1,
+          "Next ordinary opening alarms"
+        ]
+      ],
+      "quiet_grace_windows": [
+        [
+          0.2,
+          3.8
+        ]
+      ],
+      "measure_delays": [
+        {
+          "release": 0.903
+        }
+      ],
+      "ordinary_openings": [
+        4.5
+      ]
+    },
+    "electrical_design_sha256": "908828cb580a6b5a2b569c57662ab1ce809c3b74111bccd6bc07960131bdb0db",
+    "simulation_models_sha256": "5947f50458b9e4a0a63f4641dabaaa1d6173fca834c600486c883aad49d0b576"
+  },
+  {
+    "name": "simultaneous_button_door",
+    "passed": true,
+    "samples": 92602,
+    "checks": [
+      {
+        "test": "No simultaneous SET and RESET after settling",
+        "passed": true,
+        "overlap_samples": 0
+      },
+      {
+        "test": "Held button or timed grace continuously inhibits SET and silences buzzer",
+        "passed": true,
+        "start_s": 0.4,
+        "stop_s": 3.75
+      },
+      {
+        "test": "RESET release grace duration in calibrated range",
+        "passed": true,
+        "release_s": 0.8,
+        "grace_delay_s": 3.1298654299999997,
+        "trim_ohms": 80000
+      },
+      {
+        "test": "Open door alarms only after more than 3 seconds from RESET release",
+        "passed": true,
+        "release_to_alarm_s": 3.1379199399999997
+      },
+      {
+        "test": "Ordinary opening outside grace triggers within 100ms",
+        "passed": true,
+        "opening_s": 8.2,
+        "response_ms": 15.585160000000542
+      },
+      {
+        "test": "Simultaneous press and opening stays quiet",
+        "passed": true,
+        "time_s": 0.500013358,
+        "alarm": 0,
+        "reset_enable_V": 0.0627534074
+      },
+      {
+        "test": "Open door within release grace",
+        "passed": true,
+        "time_s": 3.69996531,
+        "alarm": 0,
+        "reset_enable_V": 0.0627505182
+      },
+      {
+        "test": "Open door after grace alarms",
+        "passed": true,
+        "time_s": 4.19999277,
+        "alarm": 1,
+        "reset_enable_V": 4.7679026
+      },
+      {
+        "test": "Simultaneous press and closing resets",
+        "passed": true,
+        "time_s": 4.60004555,
+        "alarm": 0,
+        "reset_enable_V": 0.0627536828
+      },
+      {
+        "test": "Closed after grace stays quiet",
+        "passed": true,
+        "time_s": 7.99996839,
+        "alarm": 0,
+        "reset_enable_V": 0.0627508679
+      },
+      {
+        "test": "Ordinary opening alarms",
+        "passed": true,
+        "time_s": 8.39996345,
+        "alarm": 1,
+        "reset_enable_V": 4.76788485
+      },
+      {
+        "test": "NE555 reset LOW <0.3V when cleared",
+        "passed": true,
+        "maximum_V": 0.0627536853
+      },
+      {
+        "test": "Normal green ON red OFF buzzer OFF",
+        "passed": true,
+        "green_min_mA": 1.8424636060606063,
+        "red_max_mA": 8.787878761385207e-08
+      },
+      {
+        "test": "Alarm red ON green OFF",
+        "passed": true,
+        "red_min_mA": 2.011644766666666,
+        "green_max_mA": 8.181818159007916e-08
+      },
+      {
+        "test": "Buzzer driver settled saturation <0.3V",
+        "passed": true,
+        "collector_99percent_V": 0.097129509625,
+        "maximum_settled_collector_V": 0.0971295255,
+        "output_edge_allowance_ms": 1
+      }
+    ],
+    "case": {
+      "name": "simultaneous_button_door",
+      "stop": 9,
+      "maxstep": 0.0001,
+      "door": [
+        [
+          0,
+          1
+        ],
+        [
+          0.3,
+          0
+        ],
+        [
+          4.5,
+          1
+        ],
+        [
+          8.2,
+          0
+        ]
+      ],
+      "button": [
+        [
+          0,
+          0
+        ],
+        [
+          0.3,
+          1
+        ],
+        [
+          0.8,
+          0
+        ],
+        [
+          4.5,
+          1
+        ],
+        [
+          4.7,
+          0
+        ]
+      ],
+      "samples": [
+        [
+          0.5,
+          0,
+          "Simultaneous press and opening stays quiet"
+        ],
+        [
+          3.7,
+          0,
+          "Open door within release grace"
+        ],
+        [
+          4.2,
+          1,
+          "Open door after grace alarms"
+        ],
+        [
+          4.6,
+          0,
+          "Simultaneous press and closing resets"
+        ],
+        [
+          8,
+          0,
+          "Closed after grace stays quiet"
+        ],
+        [
+          8.4,
+          1,
+          "Ordinary opening alarms"
+        ]
+      ],
+      "quiet_grace_windows": [
+        [
+          0.4,
+          3.75
+        ]
+      ],
+      "measure_delays": [
+        {
+          "release": 0.8,
+          "alarm_expected": true
+        }
+      ],
+      "ordinary_openings": [
+        8.2
+      ]
+    },
+    "electrical_design_sha256": "908828cb580a6b5a2b569c57662ab1ce809c3b74111bccd6bc07960131bdb0db",
+    "simulation_models_sha256": "5947f50458b9e4a0a63f4641dabaaa1d6173fca834c600486c883aad49d0b576"
+  },
+  {
+    "name": "close_within_grace",
+    "passed": true,
+    "samples": 51191,
+    "checks": [
+      {
+        "test": "No simultaneous SET and RESET after settling",
+        "passed": true,
+        "overlap_samples": 0
+      },
+      {
+        "test": "Held button or timed grace continuously inhibits SET and silences buzzer",
+        "passed": true,
+        "start_s": 0.2,
+        "stop_s": 3.45
+      },
+      {
+        "test": "Door closed before expiry stays continuously quiet",
+        "passed": true,
+        "start_s": 0.2,
+        "stop_s": 4.3
+      },
+      {
+        "test": "RESET release grace duration in calibrated range",
+        "passed": true,
+        "release_s": 0.5,
+        "grace_delay_s": 3.12978688,
+        "trim_ohms": 80000
+      },
+      {
+        "test": "Ordinary opening outside grace triggers within 100ms",
+        "passed": true,
+        "opening_s": 4.5,
+        "response_ms": 15.585159999999654
+      },
+      {
+        "test": "Release starts grace",
+        "passed": true,
+        "time_s": 0.599965375,
+        "alarm": 0,
+        "reset_enable_V": 0.0627505722
+      },
+      {
+        "test": "Still quiet before closing",
+        "passed": true,
+        "time_s": 2.39996538,
+        "alarm": 0,
+        "reset_enable_V": 0.0627505321
+      },
+      {
+        "test": "Closed before expiry cancels intrusion",
+        "passed": true,
+        "time_s": 3.79998029,
+        "alarm": 0,
+        "reset_enable_V": 0.0627508679
+      },
+      {
+        "test": "Later ordinary opening alarms immediately",
+        "passed": true,
+        "time_s": 4.69998471,
+        "alarm": 1,
+        "reset_enable_V": 4.76788486
+      },
+      {
+        "test": "NE555 reset LOW <0.3V when cleared",
+        "passed": true,
+        "maximum_V": 0.0627536848
+      },
+      {
+        "test": "Normal green ON red OFF buzzer OFF",
+        "passed": true,
+        "green_min_mA": 1.8424634939393936,
+        "red_max_mA": 1.818181860960866e-08
+      },
+      {
+        "test": "Alarm red ON green OFF",
+        "passed": true,
+        "red_min_mA": 2.011644775757576,
+        "green_max_mA": 8.181818159007916e-08
+      },
+      {
+        "test": "Buzzer driver settled saturation <0.3V",
+        "passed": true,
+        "collector_99percent_V": 0.09712896138100001,
+        "maximum_settled_collector_V": 0.0971289659,
+        "output_edge_allowance_ms": 1
+      }
+    ],
+    "case": {
+      "name": "close_within_grace",
+      "stop": 5,
+      "maxstep": 0.0001,
+      "door": [
+        [
+          0,
+          1
+        ],
+        [
+          0.3,
+          0
+        ],
+        [
+          2.5,
+          1
+        ],
+        [
+          4.5,
+          0
+        ]
+      ],
+      "button": [
+        [
+          0,
+          0
+        ],
+        [
+          0.1,
+          1
+        ],
+        [
+          0.5,
+          0
+        ]
+      ],
+      "samples": [
+        [
+          0.6,
+          0,
+          "Release starts grace"
+        ],
+        [
+          2.4,
+          0,
+          "Still quiet before closing"
+        ],
+        [
+          3.8,
+          0,
+          "Closed before expiry cancels intrusion"
+        ],
+        [
+          4.7,
+          1,
+          "Later ordinary opening alarms immediately"
+        ]
+      ],
+      "quiet_grace_windows": [
+        [
+          0.2,
+          3.45
+        ]
+      ],
+      "quiet_windows": [
+        [
+          0.2,
+          4.3
+        ]
+      ],
+      "measure_delays": [
+        {
+          "release": 0.5
+        }
+      ],
+      "ordinary_openings": [
+        4.5
+      ]
+    },
+    "electrical_design_sha256": "908828cb580a6b5a2b569c57662ab1ce809c3b74111bccd6bc07960131bdb0db",
+    "simulation_models_sha256": "5947f50458b9e4a0a63f4641dabaaa1d6173fca834c600486c883aad49d0b576"
+  },
+  {
+    "name": "restart_grace",
+    "passed": true,
+    "samples": 66227,
+    "checks": [
+      {
+        "test": "No simultaneous SET and RESET after settling",
+        "passed": true,
+        "overlap_samples": 0
+      },
+      {
+        "test": "Held button or timed grace continuously inhibits SET and silences buzzer",
+        "passed": true,
+        "start_s": 0.2,
+        "stop_s": 5.75
+      },
+      {
+        "test": "RESET release grace duration in calibrated range",
+        "passed": true,
+        "release_s": 2.8,
+        "grace_delay_s": 3.12986538,
+        "trim_ohms": 80000
+      },
+      {
+        "test": "Open door alarms only after more than 3 seconds from RESET release",
+        "passed": true,
+        "release_to_alarm_s": 3.13791988
+      },
+      {
+        "test": "First release starts grace",
+        "passed": true,
+        "time_s": 0.599965375,
+        "alarm": 0,
+        "reset_enable_V": 0.0627505722
+      },
+      {
+        "test": "Repeated RESET restarts grace",
+        "passed": true,
+        "time_s": 3.79996525,
+        "alarm": 0,
+        "reset_enable_V": 0.0627505492
+      },
+      {
+        "test": "Still quiet within restarted grace",
+        "passed": true,
+        "time_s": 5.69996525,
+        "alarm": 0,
+        "reset_enable_V": 0.0627505182
+      },
+      {
+        "test": "Open door alarms after restarted grace",
+        "passed": true,
+        "time_s": 6.20003285,
+        "alarm": 1,
+        "reset_enable_V": 4.76790261
+      },
+      {
+        "test": "NE555 reset LOW <0.3V when cleared",
+        "passed": true,
+        "maximum_V": 0.0627536848
+      },
+      {
+        "test": "Normal green ON red OFF buzzer OFF",
+        "passed": true,
+        "green_min_mA": 1.8424634939393936,
+        "red_max_mA": 1.818181860960866e-08
+      },
+      {
+        "test": "Alarm red ON green OFF",
+        "passed": true,
+        "red_min_mA": 2.011648784848485,
+        "green_max_mA": 8.787878761385207e-08
+      },
+      {
+        "test": "Buzzer driver settled saturation <0.3V",
+        "passed": true,
+        "collector_99percent_V": 0.09712952597999999,
+        "maximum_settled_collector_V": 0.0971295304,
+        "output_edge_allowance_ms": 1
+      }
+    ],
+    "case": {
+      "name": "restart_grace",
+      "stop": 6.5,
+      "maxstep": 0.0001,
+      "door": [
+        [
+          0,
+          1
+        ],
+        [
+          0.3,
+          0
+        ]
+      ],
+      "button": [
+        [
+          0,
+          0
+        ],
+        [
+          0.1,
+          1
+        ],
+        [
+          0.5,
+          0
+        ],
+        [
+          2.5,
+          1
+        ],
+        [
+          2.8,
+          0
+        ]
+      ],
+      "samples": [
+        [
+          0.6,
+          0,
+          "First release starts grace"
+        ],
+        [
+          3.8,
+          0,
+          "Repeated RESET restarts grace"
+        ],
+        [
+          5.7,
+          0,
+          "Still quiet within restarted grace"
+        ],
+        [
+          6.2,
+          1,
+          "Open door alarms after restarted grace"
+        ]
+      ],
+      "quiet_grace_windows": [
+        [
+          0.2,
+          5.75
+        ]
+      ],
+      "measure_delays": [
+        {
+          "release": 2.8,
+          "alarm_expected": true
+        }
+      ]
+    },
+    "electrical_design_sha256": "908828cb580a6b5a2b569c57662ab1ce809c3b74111bccd6bc07960131bdb0db",
+    "simulation_models_sha256": "5947f50458b9e4a0a63f4641dabaaa1d6173fca834c600486c883aad49d0b576"
+  }
+]

@@ -1,0 +1,51 @@
+Note: gnd in a subcircuit is not set to 0 automatically
+
+Note: Compatibility modes selected: ps
+
+
+Circuit: threshold sanity 8.5v
+
+Reducing trtol to 1 for xspice 'A' devices
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+
+Initial Transient Solution
+--------------------------
+
+Node                                   Voltage
+----                                   -------
+vdd                                        8.5
+a                                            0
+xg.xa.vp                                  4.55
+xg.xa.vn                                  3.84
+xg.xa.set                                    0
+xg.xa.reset                                  1
+xg.aq                                        0
+xg.xb.vp                                  4.55
+xg.xb.vn                                  3.84
+xg.xb.set                                    1
+xg.xb.reset                                  0
+xg.bq                                        1
+xg.raw                                     8.5
+xg.delayed                                 8.5
+xg.buffer                                  8.5
+out                                        8.5
+b.xg.bbuffer#branch                   -8.5e-08
+b.xg.braw#branch                  -4.33681e-19
+b.xg.xb.breset#branch                        0
+b.xg.xb.bset#branch                          0
+b.xg.xb.bvn#branch                           0
+b.xg.xb.bvp#branch                           0
+b.xg.xa.breset#branch                        0
+b.xg.xa.bset#branch                          0
+b.xg.xa.bvn#branch                           0
+b.xg.xa.bvp#branch                           0
+vin#branch                                   0
+vdd#branch                            -8.5e-12
+a.xg.xb.adac#branch_1_0                      0
+a.xg.xa.adac#branch_1_0                      0
+
+
+No. of Data Rows : 10140
+ngspice-47 done

@@ -1,0 +1,48 @@
+* Project-authored functional macromodels, revision 1.1.
+* NOT manufacturer CD4013 or NE555 transistor-level models.
+* CD4013: asynchronous latch truth table, 170ns delays, finite output R.
+* NE555: 3x5k divider, comparators/latch, RESET override, discharge switch,
+* 1.5V output headroom, finite output R, worst-case RESET input currents.
+* For nominal settled supply only; startup silicon state is not predicted.
+.subckt FF4013 D CLK S R Q QB VDD GND params: ROUT=400 ICSTATE=0
+Aadc [D CLK S R] [dd dc ds dr] cmos_adc
+.model cmos_adc adc_bridge(in_low=2.5 in_high=6.0)
+Aff dd dc ds dr dq dqb core_ff
+.model core_ff d_dff(clk_delay=170n set_delay=170n reset_delay=170n rise_delay=50n fall_delay=50n ic={ICSTATE})
+Adac [dq dqb] [aq aqb] unit_dac
+.model unit_dac dac_bridge(out_low=0 out_high=1 out_undef=0.5 input_load=1p t_rise=50n t_fall=50n)
+Bq qdriver GND V={V(aq)*V(VDD,GND)}
+Bqb qbdriver GND V={V(aqb)*V(VDD,GND)}
+Rq qdriver Q {ROUT}
+Rqb qbdriver QB {ROUT}
+.ends FF4013
+
+.subckt NE555_FUNC GND TRIG OUT RESET CONT THRES DISCH VDD params: RSTLOW=1.5m RSTHIGH=.4m
+Rdiv1 VDD CONT 5k
+Rdiv2 CONT mid 5k
+Rdiv3 mid GND 5k
+Bset set1 GND V={ternary_fcn(V(RESET,GND)>1,ternary_fcn(V(TRIG,GND)<V(mid,GND),1,0),0)}
+Breset reset1 GND V={ternary_fcn(V(RESET,GND)<1,1,ternary_fcn(V(THRES,GND)>V(CONT,GND),1,0))}
+Aadc [set1 reset1 GND] [ds dr dz] binary_adc
+.model binary_adc adc_bridge(in_low=.3 in_high=.7)
+Aff dz dz ds dr dq dqb timer_ff
+.model timer_ff d_dff(set_delay=100n reset_delay=100n ic=0)
+Adac [dq] [aq] unit_dac
+.model unit_dac dac_bridge(out_low=0 out_high=1 out_undef=0 input_load=1p t_rise=50n t_fall=50n)
+Boutput raw GND V={V(aq)*max(V(VDD,GND)-1.5,0)}
+Routput raw OUT 30
+Bdc ctl GND V={1-V(aq)}
+Sdis DISCH GND ctl GND discharge_sw
+.model discharge_sw SW(Ron=10 Roff=1e12 Vt=.5 Vh=.01)
+Bresetlow VDD RESET I={RSTLOW*(1-tanh((V(RESET,GND)-.5)/.15))/2}
+Bresethigh RESET GND I={RSTHIGH*(1+tanh((V(RESET,GND)-1.2)/.15))/2}
+Iiq VDD GND 4m
+.ends NE555_FUNC
+
+* Representative discrete-device models, not qualified vendor models.
+.model Q3904 NPN(IS=6.734f BF=100 VAF=74.03 IKF=.05 ISE=6.734f NE=1.259 RB=10 RC=1 RE=.1 CJE=4.5p CJC=3.6p TF=300p TR=100n)
+.model D4148 D(IS=4n N=1.9 RS=.5 CJO=4p BV=100)
+.model DSCHOTTKY D(IS=10u N=1.05 RS=.15 CJO=80p BV=40)
+.model DPOWER D(IS=5n N=1.8 RS=.04 TT=2u BV=1000)
+.model DRED D(IS=1e-20 N=2 RS=5)
+.model DGREEN D(IS=1e-25 N=2 RS=5)

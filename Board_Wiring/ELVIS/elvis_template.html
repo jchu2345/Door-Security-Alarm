@@ -1,0 +1,1552 @@
+<title>Door Alarm Perfboard Build</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* v3 · Bench instrument — after Dieter Rams / Braun (ET66 calculator, T3 radio).
+   Concrete chassis, paper panels, ink type, ONE signal orange used only for what is live:
+   the current step, the needle on the step dial, the Next key, switches that are ON. */
+:root{
+  --bg:#E4E1DC; --panel:#F5F4F0; --ink:#191919; --mute:#5C5C5C; --line:#D2CEC7; --line2:#B3AFA8;
+  --accent:#E96A26; --accent-ink:#A9461A; --accent-soft:#F7E4D7; --scene:#D3D0CA; --table:#C4C0B9;
+  --pos:#C4352B; --neg:#2A58B0; --ok:#2C7A4C; --chip:#EAE7E1; --key:#2A2A2A; --keyink:#F5F4F0;
+  --sans:"Helvetica Neue",Helvetica,"PingFang TC","Noto Sans TC","Microsoft JhengHei",Arial,sans-serif;
+  --mono:"SF Mono",ui-monospace,Menlo,Consolas,"PingFang TC",monospace;
+  --r-xs:5px; --r-s:7px; --r:9px; --r-l:14px; --r-xl:18px;   /* macOS-like: small parts tight, panels and windows rounder */
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#161615; --panel:#20201F; --ink:#ECEAE6; --mute:#9C9993; --line:#31302E; --line2:#4A4844;
+  --accent:#F07A35; --accent-ink:#F59A62; --accent-soft:#3B2619; --scene:#272624; --table:#302F2C;
+  --pos:#FF6F62; --neg:#7EA4FF; --ok:#5DC489; --chip:#2A2927; --key:#3A3936; --keyink:#ECEAE6; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#161615; --panel:#20201F; --ink:#ECEAE6; --mute:#9C9993; --line:#31302E; --line2:#4A4844;
+  --accent:#F07A35; --accent-ink:#F59A62; --accent-soft:#3B2619; --scene:#272624; --table:#302F2C;
+  --pos:#FF6F62; --neg:#7EA4FF; --ok:#5DC489; --chip:#2A2927; --key:#3A3936; --keyink:#ECEAE6; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans);-webkit-font-smoothing:antialiased;overflow:hidden;text-wrap:pretty}
+[hidden]{display:none!important}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+/* ---------- app shell: no page scroll, everything within one screen ---------- */
+.app{height:100vh;height:100dvh;display:grid;grid-template-columns:minmax(0,1fr) 410px;grid-template-rows:auto minmax(0,1fr) auto;
+  grid-template-areas:"top top" "stage side" "nav nav";
+  padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+.top{grid-area:top;display:flex;align-items:center;gap:14px;padding:12px 18px;padding-top:calc(12px + env(safe-area-inset-top,0px));border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px;min-width:0;margin-right:auto;flex:1 1 auto}
+.sig{width:10px;height:10px;border-radius:50%;background:var(--accent);flex:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 20%,transparent)}
+.eyebrow{font:500 10.5px/1.2 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top h1{font:500 18px/1.25 var(--sans);margin:1px 0 0;letter-spacing:-.005em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand>div{min-width:0}
+.stage{grid-area:stage;min-width:0;min-height:0;padding:12px 0 12px 12px}
+.side{grid-area:side;min-width:0;min-height:0;display:flex;flex-direction:column;gap:12px;padding:12px}
+#stepCard{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain}
+#partCard{flex:0 1 auto;max-height:42%;overflow:auto;overscroll-behavior:contain}
+
+/* ---------- controls ---------- */
+button{touch-action:manipulation;font:500 13px/1.2 var(--sans);color:var(--ink);background:var(--panel);border:1px solid var(--line2);border-radius:var(--r-s);
+  padding:7px 12px;cursor:pointer;transition:background-color .1s linear,border-color .1s linear,color .1s linear}
+button:hover{border-color:var(--ink)}
+button:active{transform:translateY(1px)}
+button:focus-visible,input:focus-visible,li:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.seg{display:inline-flex;gap:2px;padding:2px;border:1px solid var(--line);border-radius:var(--r);background:var(--chip);flex:none}
+.seg button{border:0;border-radius:calc(var(--r) - 3px);background:transparent;padding:6px 12px}
+.seg button:hover{background:var(--chip)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.seg .sub{color:var(--mute);font-weight:400}.seg .sub::before{content:" · "}
+.seg button[aria-pressed="true"] .sub{color:color-mix(in srgb,var(--panel) 65%,transparent)}
+.ibtn{display:inline-grid;place-items:center;width:36px;height:34px;padding:0}
+.ibtn svg{display:block}
+#btnIndex{display:inline-flex;align-items:center;gap:8px;height:34px;white-space:nowrap;flex:none}
+@media (max-width:1180px){.seg .sub{display:none}}
+#btnIndex[aria-expanded="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+
+/* ---------- the 3D window: a recessed screen in the chassis ---------- */
+.viewer{position:relative;height:100%;border:1px solid var(--line2);border-radius:var(--r-l);overflow:hidden;background:var(--scene);
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;container-type:inline-size}
+.viewer.expanded{position:fixed;inset:0;z-index:50;border:0;border-radius:0}
+.viewer canvas{display:block;width:100%;height:100%;touch-action:none}
+.viewtabs{position:absolute;left:10px;top:10px;z-index:3;display:inline-flex;gap:2px;padding:2px;border:1px solid var(--line2);border-radius:var(--r);background:var(--panel)}
+.viewtabs button{border:0;border-radius:calc(var(--r) - 3px);padding:7px 14px;font:500 13px var(--sans);min-height:32px;background:transparent}
+.viewtabs button[aria-selected="true"]{background:var(--ink);color:var(--panel)}
+.vtools{position:absolute;right:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100% - 230px)}
+.vtools button{display:inline-flex;align-items:center;gap:7px;min-height:36px;background:color-mix(in srgb,var(--panel) 90%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.vtools button[aria-pressed]::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--line2);flex:none;transition:background-color .1s,box-shadow .1s}
+.vtools button[aria-pressed="true"]::before{background:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 25%,transparent)}
+.vtools.more-r{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent)}
+.legend{position:absolute;left:10px;bottom:10px;display:flex;gap:6px;flex-wrap:wrap;font:500 11px/1.4 var(--sans);max-width:calc(100% - 80px)}
+.legend span{background:color-mix(in srgb,var(--panel) 90%,transparent);border:1px solid var(--line);border-radius:var(--r-s);padding:3px 8px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.zoomctl{position:absolute;right:calc(10px + env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:6px;z-index:2}
+.zoomctl button{width:42px;height:42px;padding:0;border-radius:var(--r);display:grid;place-items:center;color:var(--ink);background:color-mix(in srgb,var(--panel) 90%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.zoomctl button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--panel)}
+.zoomctl #zIn{border-bottom-left-radius:0;border-bottom-right-radius:0}
+.zoomctl #zOut{margin-top:-7px;border-top-left-radius:0;border-top-right-radius:0;border-top:0}
+.zoomctl #zFit{margin-top:6px}
+.needle{display:inline-grid;place-items:center;transition:none}
+#zFull .i-close,#zFull[aria-pressed="true"] .i-open{display:none}#zFull[aria-pressed="true"] .i-close{display:inline}
+.tip{position:absolute;pointer-events:none;background:var(--panel);color:var(--ink);border:1px solid var(--line2);border-radius:var(--r-s);padding:4px 8px;font:12px var(--mono);white-space:nowrap;transform:translate(12px,12px);z-index:2}
+.tutbanner{position:absolute;left:10px;top:62px;max-width:min(60%,420px);background:var(--ink);color:var(--panel);font:500 13px var(--sans);padding:8px 12px;border-radius:var(--r);box-shadow:inset 4px 0 0 var(--accent);pointer-events:none;z-index:2}
+.loading{position:absolute;inset:0;display:grid;place-items:center;font:500 13px var(--mono);letter-spacing:.06em;color:var(--mute);pointer-events:none}
+.viewer.expanded .vtools{top:calc(10px + env(safe-area-inset-top,0px));right:calc(10px + env(safe-area-inset-right,0px))}
+.viewer.expanded .legend{bottom:calc(10px + env(safe-area-inset-bottom,0px));left:calc(10px + env(safe-area-inset-left,0px))}
+.viewer.expanded .viewtabs{top:calc(10px + env(safe-area-inset-top,0px));left:calc(10px + env(safe-area-inset-left,0px))}
+.viewer.schmode .vtools,.viewer.schmode .legend,.viewer.schmode #zNorth,.viewer.schmode #zPan,.viewer.schmode .tutbanner{display:none!important}
+@container (max-width:700px){
+  .vtools{left:10px;right:10px;top:58px;max-width:none;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+  .vtools::-webkit-scrollbar{display:none}
+  .vtools button{flex:none;padding:6px 10px;font-size:12.5px;min-height:34px}
+  .tutbanner{top:100px;max-width:calc(100% - 20px)}
+  .viewer.expanded .vtools{top:calc(58px + env(safe-area-inset-top,0px))}
+  .zoomctl{flex-direction:row}
+  .zoomctl button{width:40px;height:40px}
+  .zoomctl #zOut{margin:0 0 0 -7px;border-radius:0 var(--r) var(--r) 0;border-top:1px solid var(--line2);border-left:0}.zoomctl #zIn{border-radius:var(--r) 0 0 var(--r)}.zoomctl #zFit{margin:0 0 0 6px}
+  .legend{display:none}
+}
+.viewer.expanded .vtools{left:calc(10px + env(safe-area-inset-left,0px))}
+@container (min-width:701px){.viewer.expanded .vtools{left:auto}}
+
+/* ---------- schematic ---------- */
+.sch{position:absolute;inset:0;background:#fffdf6;touch-action:none;cursor:grab;z-index:1}
+.sch svg{width:100%;height:100%;display:block;font-family:"Helvetica Neue",Helvetica,"PingFang TC",sans-serif}
+.sch .sym{cursor:pointer}
+.sch .sym .hit{transition:fill .15s}
+.sch .sym:hover .hit{fill:rgba(42,88,176,.08)}
+.sch .sym.cur .hit{fill:rgba(233,106,38,.28)}
+.sch .sym.sel .hit{fill:rgba(42,88,176,.22)}
+.sch .w.hl{stroke:#e0761c;stroke-width:.75}
+.sch .j.hl{fill:#e0761c}
+.sch .lbl.hl{fill:#e0761c;font-weight:700}
+.sch .w.probe{stroke:#1f9d55;stroke-width:.75}
+.sch .note{font-style:italic}
+
+/* ---------- step panel: a readout, then the one thing to do ---------- */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-l);padding:18px 20px;min-width:0}
+.card h2{font:500 21px/1.25 var(--sans);margin:.35rem 0 .5rem;letter-spacing:-.01em;text-wrap:balance}
+.card h3{font:500 11px/1.3 var(--mono);margin:1.1rem 0 .4rem;color:var(--mute);text-transform:uppercase;letter-spacing:.1em}
+.card p{margin:.45rem 0}
+.readout{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--line)}
+.rd-n{font:300 46px/0.9 var(--mono);letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rd-n small{font:400 14px var(--mono);color:var(--mute);letter-spacing:0;margin-left:6px}
+.rd-s{font:500 11px/1.35 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);text-align:right;min-width:0}
+.rd-s b{display:block;color:var(--ink);font-weight:500}
+.tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}
+.zbadge{display:inline-flex;align-items:center;gap:7px;font:500 12px/1.2 var(--sans);padding:3px 10px 3px 8px;border:1px solid var(--line2);border-radius:999px;color:var(--ink);background:transparent}
+.zbadge i{width:9px;height:9px;border-radius:50%;flex:none}
+.badge{display:inline-flex;align-items:center;font:500 11px/1.2 var(--mono);padding:4px 9px;border-radius:999px;background:var(--chip);color:var(--mute);letter-spacing:.04em;text-transform:uppercase}
+.badge.check{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
+.badge.pol{background:color-mix(in srgb,var(--pos) 13%,transparent);color:var(--pos)}
+.hero{margin:10px 0 12px}
+.hero-k{font:500 11px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.hero-v{font:500 34px/1.1 var(--mono);letter-spacing:-.01em;margin-top:4px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.hero-v i{font-style:normal;color:var(--accent)}
+.hero-v small{font:400 18px var(--sans);color:var(--mute);margin-left:10px;letter-spacing:0}
+.hero-s{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font:500 13px/1.4 var(--sans);color:var(--mute)}
+.hero-s b{color:var(--ink);font-weight:500}
+.hero-s .wcol{display:inline-flex;align-items:center;gap:6px}
+.hero-s .sw{width:12px;height:12px;border-radius:50%;border:1px solid var(--line2);flex:none}
+.holes{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.holes span{font:500 15px/1 var(--mono);padding:7px 10px;border:1px solid var(--line2);border-radius:var(--r-s);background:var(--bg)}
+.holes span em{font:400 11px var(--sans);color:var(--mute);font-style:normal;margin-right:6px}
+.count{font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+td,th{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:500 11px var(--mono);color:var(--mute);letter-spacing:.06em;text-transform:uppercase}
+.hole{font:500 13.5px var(--mono);white-space:nowrap;font-variant-numeric:tabular-nums}
+td.leads{width:40%}
+.pl{display:flex;align-items:baseline;gap:6px;line-height:1.45;margin:1px 0}
+.pl .dot{transform:translateY(1px)}
+.holel{font-size:12.5px;font-weight:600}
+.pl small{color:var(--mute);font-size:11.5px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none;vertical-align:-1px}
+.dot.r{background:#d93030}.dot.k{background:#1d1d1d;box-shadow:0 0 0 1px #8a8a8a}.dot.c0{background:#e0ac1c}.dot.c1{background:#1aa9c8}
+.scl{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;margin:.45rem 0 .9rem;font-size:13px;align-items:baseline}
+.scl>b{font:600 12px var(--mono)}
+.meter{border:1px solid var(--line);border-radius:var(--r);padding:10px 12px 8px;margin:.7rem 0;background:var(--chip)}
+.meter h3{margin:0 0 .35rem}
+.meter ul{margin:0;padding-left:1.1em}.meter li{margin:.3rem 0;font-size:13px;line-height:1.5}
+.meter p{margin:.4rem 0 0}
+.chip{display:inline-block;font:500 12px var(--mono);border-radius:var(--r-xs);padding:2px 6px;background:var(--chip);white-space:nowrap}
+.chip.p{background:color-mix(in srgb,var(--pos) 14%,transparent);color:var(--pos)}
+.chip.n{background:color-mix(in srgb,var(--neg) 14%,transparent);color:var(--neg)}
+.polbox{box-shadow:inset 3px 0 0 var(--pos);background:color-mix(in srgb,var(--pos) 6%,transparent);padding:10px 13px 10px 15px;border-radius:var(--r);margin:10px 0;font-size:14px}
+.polbox.np{box-shadow:inset 3px 0 0 var(--line2);background:var(--chip)}
+.mute{color:var(--mute)}.small{font-size:12.5px}
+tr.tutnow td{background:var(--accent-soft)}
+.io{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.io .chip{font-size:11.5px}
+.scope{margin:10px 0;border-radius:var(--r);overflow:hidden;border:1px solid var(--line2)}
+.scope svg{display:block;width:100%;height:auto;background:#121212}
+.scope .cap{font:12px var(--mono);padding:6px 8px;background:var(--chip);display:flex;flex-wrap:wrap;gap:4px 12px}
+.scope .note{font-size:13px;padding:6px 8px}
+ul.fixes{margin:.3rem 0;padding-left:1.1em;font-size:13px}ul.fixes li{margin:.2rem 0}
+.tutmsg{font-weight:500;min-height:1.4em}
+.ok{color:var(--ok);font-weight:500}.bad{color:var(--pos);font-weight:500}
+ul.notes{margin:.3rem 0;padding-left:1.2em}ul.notes li{margin:.3rem 0}
+.vtable td{padding:6px}
+.upnext{margin-top:20px;border-top:1px solid var(--line);padding-top:12px}
+.upnext h3{margin-top:0}
+.upnext ol{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.upnext li{display:flex;gap:10px;align-items:baseline;padding:7px 9px;border-radius:var(--r-s);cursor:pointer;font-size:13.5px;color:var(--mute)}
+.upnext li:hover{background:var(--chip);color:var(--ink)}
+.upnext li .n{font:12px var(--mono);min-width:2.6em;font-variant-numeric:tabular-nums}
+.upnext li .zd{width:7px;height:7px;border-radius:50%;flex:none;align-self:center}
+
+/* ---------- bottom bar: Back key · tuning dial · Next key ---------- */
+.stepnav{grid-area:nav;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:20px;
+  padding:12px 20px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--bg)}
+.key{position:relative;width:58px;height:58px;border-radius:50%;padding:0;display:grid;place-items:center;align-content:center;gap:2px;border:0;
+  background:var(--key);color:var(--keyink);font:500 10.5px/1 var(--sans);letter-spacing:.04em;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25)}
+.key:hover{background:color-mix(in srgb,var(--key) 85%,var(--panel))}
+.key.primary{width:68px;height:68px;background:var(--accent);color:#fff}
+.key.primary:hover{background:color-mix(in srgb,var(--accent) 88%,#000)}
+.key:active{transform:translateY(1px);box-shadow:inset 0 -1px 0 rgba(0,0,0,.25)}
+.key[disabled]{opacity:.35;cursor:default}
+.key svg{display:block}
+.dial{position:relative;height:58px;min-width:0}
+.dial .rail{position:absolute;left:0;right:0;top:0;height:30px;display:flex;overflow:hidden;border-radius:var(--r-xs)}
+.dial .rail button{flex:1 1 0;min-width:0;border:0;border-left:1px solid var(--line2);border-radius:0;background:transparent;
+  padding:12px 0 0 6px;font:500 11px/1 var(--mono);letter-spacing:.04em;color:var(--mute);text-align:left;white-space:nowrap;overflow:hidden;position:relative;transform:none}
+.dial .rail button .dot{position:absolute;left:0;right:0;top:0;height:3px;opacity:.55;background:var(--line2)}
+.dial .rail button .full{display:none}.dial .rail button[aria-current="step"] .full{display:inline}
+.dial .rail button.done{color:color-mix(in srgb,var(--mute) 55%,transparent)}
+.dial .rail button[aria-current="step"]{color:var(--ink)}
+.dial .rail button[aria-current="step"] .dot{opacity:1}
+.dial .ticks{position:absolute;left:0;right:0;top:34px;height:11px;
+  background:linear-gradient(90deg,var(--line2) 1px,transparent 1px) 0 100%/calc(100% / var(--seg,100)) 5px repeat-x,
+             linear-gradient(90deg,var(--mute) 1px,transparent 1px) 0 0/calc(100% * 10 / var(--seg,100)) 11px repeat-x}
+.dial .progress{position:absolute;left:0;right:0;top:49px;height:2px;border-radius:2px;background:var(--line)}
+.dial .progress>div{height:100%;border-radius:2px;background:var(--ink)}
+.dial input[type=range]{position:absolute;left:-13px;right:-13px;top:0;width:calc(100% + 26px);height:100%;margin:0;background:transparent;-webkit-appearance:none;appearance:none;cursor:ew-resize;z-index:2;touch-action:none}
+.dial input[type=range]:focus-visible{outline:none}
+.dial input[type=range]:focus-visible::-webkit-slider-thumb{outline:2px solid var(--accent);outline-offset:2px}
+.dial input::-webkit-slider-runnable-track{height:58px;background:transparent;border:0}
+.dial input::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:58px;border:0;border-radius:0;
+  background:linear-gradient(var(--accent),var(--accent)) 50% 0/11px 7px no-repeat,linear-gradient(90deg,transparent 11.5px,var(--accent) 11.5px 14.5px,transparent 14.5px)}
+.dial input::-moz-range-track{height:58px;background:transparent;border:0}
+.dial input::-moz-range-thumb{width:26px;height:58px;border:0;border-radius:0;
+  background:linear-gradient(var(--accent),var(--accent)) 50% 0/11px 7px no-repeat,linear-gradient(90deg,transparent 11.5px,var(--accent) 11.5px 14.5px,transparent 14.5px)}
+.dialtip{position:absolute;bottom:calc(100% + 8px);transform:translateX(-50%);background:var(--ink);color:var(--panel);font:500 12px/1.3 var(--sans);padding:6px 11px;border-radius:var(--r-s);white-space:nowrap;pointer-events:none;z-index:5;max-width:60vw;overflow:hidden;text-overflow:ellipsis}
+.dialtip .n{font-family:var(--mono);color:var(--accent);margin-right:8px}
+
+/* ---------- drawer: everything that is reference, not action ---------- */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.28);z-index:60}
+.drawer{position:fixed;top:10px;right:10px;bottom:10px;width:min(620px,calc(100vw - 20px));z-index:61;background:var(--bg);border:1px solid var(--line2);border-radius:var(--r-xl);box-shadow:0 18px 50px rgba(0,0,0,.22),0 2px 8px rgba(0,0,0,.08);
+  overflow:auto;overscroll-behavior:contain;padding:0 20px calc(28px + env(safe-area-inset-bottom,0px));transform:translateX(calc(100% + 24px));visibility:hidden;
+  transition:transform .16s ease-out,visibility 0s linear .16s}
+.drawer.open{transform:none;visibility:visible;transition:transform .16s ease-out}
+.drawer-head{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--bg);
+  padding:calc(16px + env(safe-area-inset-top,0px)) 0 12px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.drawer-head h2{font:500 18px var(--sans);margin:0}
+.drawer .card{margin-bottom:14px}
+.layoutdesc{color:var(--mute);font-size:14px;margin:0 0 12px}
+.layoutdesc .dtxt{white-space:normal}.layoutdesc .dmore{display:none!important}
+.howto{font-size:14px;color:var(--mute);margin:0 0 14px}
+.howto summary{cursor:pointer;color:var(--ink);font-weight:500;list-style:none}
+.howto summary::-webkit-details-marker{display:none}
+.howto summary::before{content:"+ ";font-family:var(--mono);color:var(--accent)}.howto[open] summary::before{content:"− "}
+.howto ul{margin:.5rem 0;padding-left:1.2em}.howto li{margin:.25rem 0}
+.findrow{display:flex;gap:8px;align-items:center;margin:0 0 10px}
+.findrow input{flex:1;min-width:0;font:14px var(--sans);padding:9px 12px;border:1px solid var(--line2);border-radius:var(--r-s);background:var(--bg);color:var(--ink)}
+ol.steps{list-style:none;margin:0;padding:0;columns:2 230px;column-gap:18px}
+ol.steps li{break-inside:avoid;padding:4px 7px;border-radius:var(--r-s);cursor:pointer;font-size:13.5px;display:flex;gap:8px}
+ol.steps li .n{font:12px var(--mono);color:var(--mute);min-width:2.2em;text-align:right;font-variant-numeric:tabular-nums;padding-top:1px}
+ol.steps li:hover{background:var(--chip)}
+ol.steps li.cur{background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--accent)}
+ol.steps li.stage{font-weight:500;margin-top:10px;color:var(--ink)}
+ol.steps li.chk{color:var(--ok);font-weight:500}
+ol.steps li.done .t{color:var(--mute)}
+ol.steps li .zdot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-top:6px;flex:none}
+ol.steps li[hidden]{display:none}
+
+/* ---------- narrow screens (phones, iPad mini portrait): stacked, still one screen ---------- */
+@media (max-width:860px){
+  .app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(230px,44dvh) minmax(0,1fr) auto;grid-template-areas:"top" "stage" "side" "nav"}
+  .top{flex-wrap:wrap;gap:8px 8px;padding:10px 12px;padding-top:calc(10px + env(safe-area-inset-top,0px))}
+  .eyebrow{display:none}
+  .top h1{font-size:16.5px}
+  #layoutSeg{order:5;width:100%;display:grid;grid-template-columns:repeat(3,1fr)}
+  #layoutSeg button{font-size:12.5px;line-height:1.25;padding:6px 4px;white-space:normal}
+  #layoutSeg .sub{display:block;font-size:11px}#layoutSeg .sub::before{content:none}
+  #btnIndex .lbl{display:none}
+  .brand{flex:1 1 0}
+  #btnIndex{width:36px;padding:0;justify-content:center}
+  .dial .rail button .full{display:none!important}
+  .stage{padding:8px 8px 0}
+  .side{padding:8px;gap:8px}
+  .card{padding:14px 15px}
+  .rd-n{font-size:36px}
+  .hero-v{font-size:26px}
+  .card h2{font-size:18px}
+  .stepnav{gap:12px;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px))}
+  .key{width:50px;height:50px}.key.primary{width:56px;height:56px}
+  .dial{height:50px}.dial input::-webkit-slider-runnable-track{height:50px}.dial input::-webkit-slider-thumb{height:50px}.dial input::-moz-range-thumb{height:50px}
+  .dial .rail button{font-size:10px;padding-left:4px}
+  .dial .ticks{top:32px}.dial .progress{top:46px}
+}
+@media (max-width:860px) and (max-height:700px){ .app{grid-template-rows:auto minmax(200px,40dvh) minmax(0,1fr) auto} }
+/* thin scrollbars that stay inside the rounded panels */
+#stepCard,#partCard,.drawer,.sch{scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
+#stepCard::-webkit-scrollbar,#partCard::-webkit-scrollbar,.drawer::-webkit-scrollbar{width:8px}
+#stepCard::-webkit-scrollbar-thumb,#partCard::-webkit-scrollbar-thumb,.drawer::-webkit-scrollbar-thumb{background:var(--line2);border-radius:8px;border:2px solid transparent;background-clip:padding-box}
+#stepCard::-webkit-scrollbar-track,#partCard::-webkit-scrollbar-track,.drawer::-webkit-scrollbar-track{background:transparent;margin:12px 0}
+@supports (corner-shape: squircle){
+  :root{--r-xs:7px;--r-s:10px;--r:13px;--r-l:20px;--r-xl:26px}
+  button:not(.key),.seg,.viewer,.viewtabs,.legend span,.tip,.tutbanner,.card,.holes span,.chip,.polbox,.scope,.upnext li,.dialtip,.findrow input,ol.steps li,.drawer{corner-shape:squircle}
+  .viewer.expanded{corner-shape:round}
+}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+
+<div class="app">
+<header class="top">
+  <div class="brand"><span class="sig" aria-hidden="true"></span>
+    <div><div class="eyebrow" id="eyebrow"></div><h1 id="h1"></h1></div></div>
+  <div class="seg" id="layoutSeg" role="group"></div>
+  <div class="seg" id="langSeg" role="group" aria-label="Language">
+    <button type="button" id="lang-en">EN</button><button type="button" id="lang-zh">繁中</button>
+  </div>
+  <button type="button" class="ibtn" id="btnTheme"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg></button>
+  <button type="button" id="btnIndex" aria-expanded="false" aria-controls="drawer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span class="lbl" id="btnIndexL"></span></button>
+</header>
+
+<main class="stage">
+  <div class="viewer" id="viewer">
+    <div class="viewtabs" role="tablist" aria-label="View">
+      <button type="button" id="tab3d" role="tab" aria-selected="true">3D</button><button type="button" id="btnSch" role="tab" aria-selected="false"></button>
+    </div>
+    <div class="vtools">
+      <button id="btnTut" aria-pressed="false" type="button"></button>
+      <button id="btnFocus" aria-pressed="false" type="button"></button>
+      <button id="btnZoom" aria-pressed="true" type="button"></button>
+      <button id="btnAll" aria-pressed="false" type="button"></button>
+      <button id="btnFlip" type="button" hidden></button>
+      <button id="btnTop" type="button"></button>
+      <button id="btn3d" type="button"></button>
+    </div>
+    <div class="legend" id="legend"></div>
+    <div class="zoomctl">
+      <button type="button" id="zIn"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button type="button" id="zOut"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+      <button type="button" id="zFit"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><rect x="8.5" y="9.5" width="7" height="5" rx="1"/></svg></button>
+      <button type="button" id="zNorth"><span id="needle" class="needle"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2.5 16 12h-8z" fill="#E96A26"/><path d="M12 21.5 8 12h8z" fill="currentColor" opacity=".45"/></svg></span></button>
+      <button type="button" id="zPan" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg></button>
+      <button type="button" id="zFull" aria-pressed="false"><span class="i-open"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></span><span class="i-close"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14h6v6M20 10h-6V4M10 14l-7 7M14 10l7-7"/></svg></span></button>
+    </div>
+    <div class="sch" id="sch" hidden><svg id="schSvg" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"></svg></div>
+    <div class="tip" id="tip" hidden></div>
+    <div class="tutbanner" id="tutBanner" hidden></div>
+    <div class="loading" id="loading">LOADING 3D · 載入 3D</div>
+  </div>
+</main>
+
+<aside class="side">
+  <section class="card" id="stepCard"><div id="stepBody" aria-live="polite"></div></section>
+  <section class="card" id="partCard"></section>
+</aside>
+
+<nav class="stepnav" id="stepNav" aria-label="Steps">
+  <button type="button" class="key" id="prev"></button>
+  <div class="dial" id="dial">
+    <div class="rail" id="rail"></div>
+    <div class="ticks" aria-hidden="true"></div>
+    <div class="progress" aria-hidden="true"><div id="progBar" style="width:0%"></div></div>
+    <input type="range" id="slider" min="0" max="1" value="0" step="1" aria-label="Step">
+    <div class="dialtip" id="dialTip" hidden></div>
+  </div>
+  <button type="button" class="key primary" id="next"></button>
+</nav>
+</div>
+
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" aria-hidden="true" aria-labelledby="drawerH">
+  <div class="drawer-head"><h2 id="drawerH"></h2>
+    <button type="button" class="ibtn" id="drawerX"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <p class="layoutdesc" id="layoutDesc"></p>
+  <details class="howto" id="howto"><summary id="howtoSum"></summary><p id="intro"></p><ul id="keys"></ul></details>
+  <section class="card"><h2 id="allStepsH"></h2>
+    <div class="findrow"><input type="search" id="find" autocomplete="off" spellcheck="false"></div>
+    <ol class="steps" id="stepList"></ol></section>
+  <section class="card" id="verifyCard"></section>
+</aside>
+
+<script>/*__THREE__*/</script>
+<script>/*__ORBIT__*/</script>
+<script>
+const DATA = /*__DATA__*/null;
+const I18N = {
+ en:{eyebrow:"Perfboard 52 × 34 · Door security alarm rev 1.4", h1:"Door Alarm Perfboard Build",
+  intro:"Build the circuit one part per step. Click or tap any part to see its polarity and the hole for each lead. The 3D view works like Apple Maps: drag to move, pinch to zoom, twist two fingers to rotate, slide two fingers up or down to tilt. Hover or tap a hole to read its name.",
+  zin:"Zoom in", zout:"Zoom out", fit:"Fit the whole board", pan:"Rotate mode: one finger / left drag rotates and tilts instead of moving", full:"Full screen", north:"Reset to north and default tilt",
+  layout:"Layout", showAll:"Show finished board", top:"Top view", v3d:"3D view", pos:"● + / anode", neg:"● − / cathode", glow:"glowing = this step", copper:"copper = solder side (flip to see)", flip:"Solder side", probe:"● probe point",
+  stepOf:"Step %1 of %2", section:"Section", checkpoint:"Checkpoint · measure", orient:"check orientation", back:"← Back", next:"Next →",
+  where:"Where / condition", expect:"Expect", at:"Red / black lead", powerOff:"Power OFF again before continuing.",
+  jumper:"Jumper wire", bridge:"Solder bridge", from:"From", to:"To", lead:"Lead", hole:"Hole", net:"Net",
+  clickH:"Click a part", clickP:"Click any component on the board to see its polarity, the hole for each lead and which net it belongs to.",
+  selected:"Selected · installed at step %1", goStep:"Go to its step", clear:"Clear", allSteps:"All steps", check:"Circuit check",
+  ok:"✓ This layout matches the KiCad netlist", bad:"✗ Layout errors",
+  vdetail:"%1 component pins over %2 nets, %3 parts and %4 wires/bridges. Every connection was traced and compared with verification/KiCad_netlist.xml: no shorts, no open nets, no loose leads.",
+  allLayouts:"All layouts", review:"Design review", unused:"unused", wireW:"wire", pins:"pins", steps:"steps",
+  wireAuto:"Jumper wire on net %1.", bridgeAuto:"Solder bridge on the copper side along %1.", jumpAuto:"Insulated jumper on the component side from %1 to %2.", jumpBridge:"Then bridge on the copper side: %1.",
+  listWire:"Wire %1 → %2", autoZoom:"Auto zoom", upNext:"Up next", more:"More", less:"Less", spanList:" · %1 holes", spanH:"Length", spanCell:"%1 holes · %2 cm", spanCut:"cut ≈ %1 cm, strip 5 mm each end", listBridge:"Bridge %1 → %2", rail:{TP:"top + rail",TN:"top − rail",BP:"bottom + rail",BN:"bottom − rail"}, col:"col %1", probeLbl:"probe", pinWord:"pin",
+  names:{A:"Anode (+)",K:"Cathode (−, band)","+":"Plus (+, long leg)","−":"Minus (−, stripe)",E:"Emitter",B:"Base",C:"Collector",pin:"Pin %1",end:"End %1",ledA:"Anode (+, long leg)",ledK:"Cathode (−, short leg, flat rim)",bzP:"Plus (+, red lead)",bzN:"Minus (−, black lead)",lead:"Lead %1"},
+  pol:{diode:"<b>Polarized.</b> The painted band is the <span class='chip n'>cathode (−)</span>. Current flows anode → cathode. %1",
+   d4148:"Orange glass body, black band.", d5819:"Black body, silver/grey band.",
+   led:"<b>Polarized.</b> Long leg = <span class='chip p'>anode (+)</span>. Short leg and the flat spot on the rim = <span class='chip n'>cathode (−)</span>. Backwards it simply stays dark.",
+   ecap:"<b>Polarized.</b> Long leg = <span class='chip p'>+</span>. The stripe with “−” marks is on the <span class='chip n'>−</span> leg. A reversed electrolytic heats up and can burst.",
+   npn:"<b>Orientation matters.</b> 2N3904: flat printed face toward you, legs down → <span class='chip'>E</span> <span class='chip'>B</span> <span class='chip'>C</span> left to right. In the viewer the flat face is the lighter flat side.",
+   ic:"<b>Orientation matters.</b> The notch / dot marks the pin 1 end. Pins count counter-clockwise seen from above.",
+   icSocket:"On the perfboard, solder the socket with its notch the same way and insert the chip later.",
+   buzzer:"<b>Polarized.</b> Active buzzers mark “+” (usually the red / longer lead).",
+   battery:"<b>Polarized.</b> Red lead = + (VIN), black lead = − (GND). Solder both leads before you clip the battery on; unclip it whenever a step says power off.",
+   pot:"<b>Pin order matters</b> (not polarity). Pin 2 is the wiper in the middle; it is tied to pin 3 so only pin 1 ↔ pin 2 sets the time.",
+   header:"Header pins. Mark pin 1 on the board so the cable cannot go on reversed.",
+   res:"Not polarized: either way round.", ccap:"Ceramic capacitor: not polarized.", reed:"Y213 reed switch: not polarized. The glass is fragile: bend the leads with pliers at least 3 mm from the glass. It closes when the magnet is over its middle.", button:"Push button: not polarized. Use two diagonally opposite pins."},
+  notes:["Schematic netlist matches the recorded pin list; KiCad ERC 0 errors. ngspice: 13 cases / 212 checks pass.",
+   "Door filter ≈ 10 ms with fast clear; the reset path mirrors it, so S and R of the CD4013 never overlap (≥ 5.8 ms dead time in 400 tolerance runs).",
+   "Grace: (220k + 80k) · 10 µF ≈ 3.1 s. RV1 and C10 tolerance mean you must calibrate.",
+   "Beep 1.9 Hz; LEDs ≈ 2 mA; supply ≈ 14–24 mA idle.",
+   "The latch starts in a random state at power-on: always do the RESET startup sequence.",
+   "Breadboard column numbers assume standard 63-column boards; if yours differ, keep the same relative positions."]},
+ zh:{eyebrow:"洞洞板 52 × 34 · 門磁警報器 rev 1.4", h1:"門警報 洞洞板組裝",
+  intro:"每一步只放一個零件。點選板上任何零件可看極性與每支腳的孔位。3D 檢視的操作與 Apple 地圖相同：拖曳移動、雙指捏合縮放、雙指旋轉轉向、雙指同時上下滑動傾斜。滑鼠移到孔上或點孔位可看孔位名稱。",
+  zin:"放大", zout:"縮小", fit:"顯示整塊板子", pan:"旋轉模式：單指／左鍵拖曳改為旋轉與傾斜", full:"全螢幕", north:"回到正北與預設傾斜",
+  layout:"版面", showAll:"顯示完成板", top:"俯視", v3d:"立體", pos:"● +／陽極", neg:"● −／陰極", glow:"發光＝本步驟", copper:"銅色＝焊接面（翻面查看）", flip:"焊接面", probe:"● 量測點",
+  stepOf:"第 %1 步，共 %2 步", section:"段落", checkpoint:"檢查點 · 量測", orient:"注意方向", back:"← 上一步", next:"下一步 →",
+  where:"位置／條件", expect:"預期", at:"紅棒／黑棒", powerOff:"繼續之前請再關閉電源。",
+  jumper:"跳線", bridge:"錫橋", from:"起點", to:"終點", lead:"腳位", hole:"孔位", net:"網路",
+  clickH:"點選零件", clickP:"點選板上任何零件，可看極性、每支腳的孔位以及所屬網路。",
+  selected:"已選取 · 第 %1 步安裝", goStep:"跳到該步驟", clear:"清除", allSteps:"所有步驟", check:"電路檢查",
+  ok:"✓ 此版面與 KiCad 網路表一致", bad:"✗ 版面有錯誤",
+  vdetail:"共 %3 個零件、%4 條跳線／錫橋，%1 個零件腳分屬 %2 個網路。所有連線都與 verification/KiCad_netlist.xml 逐一比對：沒有短路、沒有斷路、沒有懸空腳。",
+  allLayouts:"所有版面", review:"設計審查", unused:"未使用", wireW:"跳線", pins:"腳", steps:"步",
+  wireAuto:"網路 %1 的跳線。", bridgeAuto:"在焊接面沿 %1 拉錫橋。", jumpAuto:"元件面絕緣跳線，從 %1 到 %2。", jumpBridge:"再於焊接面拉錫橋：%1。",
+  listWire:"跳線 %1 → %2", autoZoom:"自動拉近", upNext:"接下來", more:"更多", less:"收起", spanList:" · %1 格", spanH:"長度", spanCell:"%1 格 · %2 cm", spanCut:"剪線約 %1 cm，兩端各剝 5 mm", listBridge:"錫橋 %1 → %2", rail:{TP:"上方 + 電源軌",TN:"上方 − 電源軌",BP:"下方 + 電源軌",BN:"下方 − 電源軌"}, col:"第 %1 欄", probeLbl:"量測", pinWord:"腳",
+  names:{A:"陽極（+）",K:"陰極（−，色環端）","+":"正極（+，長腳）","−":"負極（−，白色條紋）",E:"射極 E",B:"基極 B",C:"集極 C",pin:"第 %1 腳",end:"端點 %1",ledA:"陽極（+，長腳）",ledK:"陰極（−，短腳、邊緣平切）",bzP:"正極（+，紅線）",bzN:"負極（−，黑線）",lead:"引腳 %1"},
+  pol:{diode:"<b>有極性。</b>有色環的一端是<span class='chip n'>陰極（−）</span>，電流由陽極流向陰極。%1",
+   d4148:"橘色玻璃本體、黑色色環。", d5819:"黑色本體、銀／灰色色環。",
+   led:"<b>有極性。</b>長腳＝<span class='chip p'>陽極（+）</span>；短腳及外緣平切處＝<span class='chip n'>陰極（−）</span>。接反只是不亮。",
+   ecap:"<b>有極性。</b>長腳＝<span class='chip p'>+</span>；印有「−」的白色條紋那一側是<span class='chip n'>−</span>。電解電容接反會發熱甚至爆裂。",
+   npn:"<b>方向很重要。</b>2N3904 平面（有字那面）朝向自己、腳朝下時，由左到右為 <span class='chip'>E</span> <span class='chip'>B</span> <span class='chip'>C</span>。畫面中顏色較淺的平面就是平面那一側。",
+   ic:"<b>方向很重要。</b>缺口／圓點表示第 1 腳那一端。由上方看，腳位依逆時針編號。",
+   icSocket:"洞洞板上請以相同方向焊上 IC 座，晶片稍後再插。",
+   buzzer:"<b>有極性。</b>有源蜂鳴器會標示「+」（通常是紅線／長腳）。",
+   battery:"<b>有極性。</b>紅線＝+（VIN）、黑線＝−（GND）。兩條線都焊好後才扣上電池；步驟說關電時就把電池拔下。",
+   pot:"<b>腳位順序很重要</b>（不是極性）。第 2 腳是中間的滑動端，與第 3 腳相連，所以只有第 1 腳到第 2 腳的電阻決定時間。",
+   header:"排針。請在板上標出第 1 腳，避免排線接反。",
+   res:"沒有極性，可任意方向。", ccap:"陶瓷電容沒有極性。", reed:"Y213 磁簧開關沒有極性。玻璃易碎：用尖嘴鉗在離玻璃至少 3 mm 處彎腳。磁鐵在中段上方時導通。", button:"按鈕沒有極性，請使用對角的兩支腳。"},
+  notes:["電路圖網路表與記錄的腳位表一致；KiCad ERC 0 錯誤。ngspice：13 個情境、212 項檢查全部通過。",
+   "開門濾波約 10 ms 並可快速清除；重置路徑對稱設計，CD4013 的 S 與 R 不會同時為高（400 次容差模擬中至少相隔 5.8 ms）。",
+   "寬限時間：(220k + 80k) · 10 µF ≈ 3.1 秒。RV1 與 C10 有誤差，必須實際校準。",
+   "嗶聲 1.9 Hz；LED 約 2 mA；待機電流約 14–24 mA。",
+   "開機時鎖存器狀態隨機：每次上電後都要按一次 RESET。",
+   "麵包板欄號以標準 63 欄為準；若你的板子編號不同，請保持相同的相對位置。"]}
+};
+Object.assign(I18N.en.names,{VDD:"VDD (+5 V)",GND:"GND",OUT:"OUT (low = magnet)"}); Object.assign(I18N.zh.names,{VDD:"VDD（+5 V）",GND:"GND（接地）",OUT:"OUT（低＝有磁鐵）"});
+Object.assign(I18N.en.pol,{hall:"<b>Pin order matters.</b> Y213 Hall sensor: marked (flat) face toward you, legs down → <span class='chip p'>1 VDD</span> <span class='chip n'>2 GND</span> <span class='chip'>3 OUT</span> left to right, which is the order on most 3-pin Hall switches. <b>Check your Y213 datasheet before powering</b>: swapping VDD and GND can destroy it. It runs from ELVIS +5V, never from 9 V. Test with the magnet: OUT ≈ 0 V near, ≈ 5 V away."});
+Object.assign(I18N.zh.pol,{hall:"<b>腳位順序很重要。</b>Y213 霍爾感測器：印字（平面）朝向自己、腳朝下時，由左到右為 <span class='chip p'>1 VDD</span> <span class='chip n'>2 GND</span> <span class='chip'>3 OUT</span>，這是多數三腳霍爾開關的順序。<b>通電前請先核對你的 Y213 資料表</b>：VDD 與 GND 接反可能燒毀。由 ELVIS +5V 供電，不可接 9 V。用磁鐵測試：靠近時 OUT ≈ 0 V，移開時 ≈ 5 V。"});
+Object.assign(I18N.en,{howto:"How to use", focus:"Focus", find:"Find a part or net: R7, U3, 1N4148, SENSE…  (Enter jumps)", overall:"Step %1 / %2",
+  keys:["Touch: 1 finger = move (with momentum) · pinch = zoom · twist = rotate · 2 fingers up/down = tilt · double-tap = zoom in · 2-finger tap = zoom out · double-tap, hold and drag = smooth zoom",
+        "Mac trackpad: 2-finger scroll = move · pinch = zoom · twist (Safari) = rotate · ⌥-drag = rotate / tilt",
+        "Mouse: drag = move · wheel = zoom at the cursor · right-drag or ⌥/⌃-drag = rotate / tilt · double-click = zoom in",
+        "Compass button: back to north · ⟲ button: one finger rotates instead of moving",
+        "← → : previous / next step · + − 0 : zoom in / out / fit · Esc : leave full screen"]});
+Object.assign(I18N.zh,{howto:"使用說明", focus:"聚焦", find:"搜尋零件或網路：R7、U3、1N4148、SENSE…（Enter 跳轉）", overall:"第 %1 / %2 步",
+  keys:["觸控：單指＝移動（有慣性）·雙指捏合＝縮放·雙指旋轉＝轉向·雙指同時上下滑＝傾斜·點兩下＝放大·雙指點一下＝縮小·點兩下按住拖曳＝連續縮放",
+        "Mac 觸控板：雙指捲動＝移動·捏合＝縮放·雙指旋轉（Safari）＝轉向·⌥ 拖曳＝轉向／傾斜",
+        "滑鼠：拖曳＝移動·滾輪＝以游標為中心縮放·右鍵或 ⌥／⌃ 拖曳＝轉向／傾斜·點兩下＝放大",
+        "指北針按鈕：回到正北·⟲ 按鈕：單指改為旋轉",
+        "← → ：上一步／下一步·+ − 0 ：放大／縮小／整塊板·Esc ：離開全螢幕"]});
+Object.assign(I18N.en.pol,{testpin:"Test pin: a single 2.54 mm header pin. Clip the scope probe on red-collar TP pins and the probe ground on black-collar TG (GND) pins."});
+Object.assign(I18N.zh.pol,{testpin:"測試針：單支 2.54 mm 排針。示波器探棒夾紅色底座的 TP 針，探棒接地夾夾黑色底座的 TG（GND）針。"});
+Object.assign(I18N.en,{sch:"Schematic", sch3d:"Back to 3D", schNotPlaced:"%1 is not used in this layout", schNet:"Net %1"});
+Object.assign(I18N.zh,{sch:"電路圖", sch3d:"回到 3D", schNotPlaced:"%1 在此版面中沒有用到", schNet:"網路 %1"});
+Object.assign(I18N.en,{tutBanner:"Tutorial mode is ON: the faint part is the one to place. Click its holes one by one. Press “Tutorial mode” to turn it off."});
+Object.assign(I18N.zh,{tutBanner:"教學模式已開啟：半透明的零件就是要放的零件，請依序點選它的孔位。按「教學模式」可關閉。"});
+Object.assign(I18N.en,{reedLead:"Lead %1 (no polarity, either way round)"}); Object.assign(I18N.zh,{reedLead:"引腳 %1（無極性，可對調）"});
+Object.assign(I18N.en,{inputs:"Inputs", outputs:"Outputs", scopeH:"Expected scope trace", fixH:"If it looks different, check", trig:"trigger", listLink:"Link %1 → %2 (%3)", zoneLink:"Zone link",
+  tact:{"1":"Pin to GND (use, bottom-left)","1b":"Same internal pair as the GND pin","2":"Pin to BUTTON_N (use, top-right)","2b":"Same internal pair as the BUTTON_N pin"},
+  tactPol:"<b>4-pin tactile switch.</b> Two pairs of pins are joined inside; pressing connects the pairs. Straddle the centre channel (pins in rows c and f) and wire the two <b>diagonally opposite</b> pins: bottom-left to GND, top-right to BUTTON_N. Diagonal pins always belong to different pairs, so this works however your switch is paired. Check with the DMM: open when released, 0 Ω when pressed."});
+Object.assign(I18N.zh,{inputs:"輸入", outputs:"輸出", scopeH:"預期示波器波形", fixH:"如果波形不同，請檢查", trig:"觸發", listLink:"連線 %1 → %2（%3）", zoneLink:"區間連線",
+  tact:{"1":"接 GND 的腳（使用，左下）","1b":"與 GND 腳內部相連","2":"接 BUTTON_N 的腳（使用，右上）","2b":"與 BUTTON_N 腳內部相連"},
+  tactPol:"<b>四腳輕觸按鈕。</b>內部有兩組相連的腳，按下時兩組導通。請跨在中央凹槽上（腳插在 c 列與 f 列），並使用<b>對角</b>的兩支腳：左下接 GND、右上接 BUTTON_N。對角的腳一定屬於不同組，所以不論按鈕內部怎麼配對都正確。用三用電表確認：放開時不通、按下時 0 Ω。"});
+Object.assign(I18N.en,{tut:"Tutorial mode", tutBadge:"Tutorial · place it yourself",
+  tutHow:"Click the board where each lead goes, one at a time.", tutIc:"Click where pin 1 goes (the notch end). The other pins follow.",
+  tutWireHow:"Click one end, then the other.", tutCheck:"Measure on your real board, then press Next.",
+  ok1:"✓ %1 is right.", same:"✓ %1 is in the same connected strip, so it works the same way.",
+  wrong:"✗ That is %1. Look for %2.", wrongNet:"✗ That is %1 (net %2). Look for %3.", occupied:"✗ %1 is already used by %2.",
+  hint:"Show hint", hinted:"The target hole is glowing yellow.", placed:"✓ Placed. Moving to the next step…", mistakes:"Mistakes: %1",
+  status:{done:"✓",now:"➜",todo:"·"}});
+Object.assign(I18N.zh,{tut:"教學模式", tutBadge:"教學 · 自己放零件",
+  tutHow:"在板上依序點選每支腳要插入的孔位。", tutIc:"點選第 1 腳的位置（缺口那一端），其他腳會自動對齊。",
+  tutWireHow:"先點一端，再點另一端。", tutCheck:"在實體電路上量測後，按「下一步」。",
+  ok1:"✓ %1 正確。", same:"✓ %1 在同一排導通孔，連接效果相同。",
+  wrong:"✗ 這是 %1，請找 %2。", wrongNet:"✗ 這是 %1（網路 %2），請找 %3。", occupied:"✗ %1 已被 %2 使用。",
+  hint:"顯示提示", hinted:"目標孔位以黃色發光標示。", placed:"✓ 完成，進入下一步…", mistakes:"錯誤次數：%1",
+  status:{done:"✓",now:"➜",todo:"·"}});
+Object.assign(I18N.en,{index:"Steps & check", indexH:"All steps, layout notes & circuit check", theme:"Light / dark", stageL:"Stage", holesL:"holes", cutL:"cut ≈ %1 cm", hopsL:"%1 hops", pin1:"pin 1", close:"Close", redLead:"red", blackLead:"black", refPin:"%1 pin %2", seeHow:"see “How to measure”", tipLbl:"probe tip", gndClip:"ground clip", meterH:"How to measure",
+  meter_dcv:"<b>DC voltage:</b> black lead in the COM jack, red lead in VΩ, dial to V⎓ (DC volts; manual-range meters: 20 V). In each row touch the red lead to the <span class='dot r'></span> hole and the black lead to the <span class='dot k'></span> hole (GND): the display is that point's voltage.",
+  meter_cont:"<b>Continuity (power OFF):</b> leads in COM / VΩ, dial to continuity (speaker or diode symbol). Touch the two leads together first: it must beep. Then touch the red and black leads to the two holes of each row (on continuity, swapping them gives the same result). If it beeps steadily where it must not, there is a short: look for a solder blob between pads.",
+  meter_scope:"<b>Scope:</b> CH0 probe tip on the <span class='dot r'></span> hole, its ground clip on the <span class='dot k'></span> hole (GND).",
+  meter_ma:"<b>Current (optional):</b> move the red lead to the mA jack, dial to mA⎓ (200 mA). Snap the clip onto the battery's − terminal only, touch the red lead to the battery + terminal and the black lead to the snap's free clip, so the current flows through the meter. Put the red lead back in VΩ afterwards.",
+  meterPb:"Perfboard: measure on the solder side (press “Solder side”) by touching the pad or solder bridge of each hole.",
+  meterBb:"ELVIS DMM: plug the leads into the VΩ and COM banana jacks on the ELVIS and pick the range in the ELVISmx DMM panel; on a breadboard push the probe tip into any hole of the same strip or rail.", wire_red:"red wire", wire_black:"black wire", wire_yellow:"yellow wire", wire_white:"white wire"});
+Object.assign(I18N.zh,{index:"步驟與檢查", indexH:"所有步驟、版面說明與電路檢查", theme:"淺色／深色", stageL:"階段", holesL:"格", cutL:"剪線約 %1 cm", hopsL:"%1 段", pin1:"第 1 腳", close:"關閉", redLead:"紅棒", blackLead:"黑棒", refPin:"%1 第 %2 腳", seeHow:"見「怎麼量」", tipLbl:"探棒尖端", gndClip:"接地夾", meterH:"怎麼量",
+  meter_dcv:"<b>直流電壓：</b>黑棒插 COM 孔、紅棒插 VΩ 孔，旋鈕轉到 V⎓（直流電壓；手動換檔的表選 20 V 檔）。每一列：紅棒碰 <span class='dot r'></span> 孔位、黑棒碰 <span class='dot k'></span> 孔位（GND），螢幕讀數就是該點的電壓。",
+  meter_cont:"<b>導通（短路）測試，一定要不通電：</b>黑棒插 COM、紅棒插 VΩ，旋鈕轉到導通檔（喇叭或二極體符號）。先把兩支表棒互碰，確認會嗶。再照每一列，紅棒、黑棒分別碰表上的兩個孔（導通檔紅黑對調結果一樣）。不該響卻一直響＝有短路，檢查相鄰焊點有沒有錫連在一起。",
+  meter_scope:"<b>示波器：</b>CH0 探棒尖端碰 <span class='dot r'></span> 孔位，探棒的接地夾夾 <span class='dot k'></span> 孔位（GND）。",
+  meter_ma:"<b>電流（選做）：</b>紅棒改插 mA 孔，旋鈕轉到 mA⎓（200 mA 檔）。電池扣只扣上電池的 − 極；紅棒碰電池的 + 極、黑棒碰電池扣上空著的那個扣，讓電流流過電表。量完記得把紅棒插回 VΩ 孔。",
+  meterPb:"洞洞板：在焊接面量（按「焊接面」），表棒碰該孔的焊點或錫橋。",
+  meterBb:"用 ELVIS 內建電表：表棒插 ELVIS 上的 VΩ 和 COM 香蕉孔，在 ELVISmx 的 DMM 面板選檔位；麵包板上把表棒尖端插進同一排或同一條電源軌的任一孔即可。", wire_red:"紅線", wire_black:"黑線", wire_yellow:"黃線", wire_white:"白線"});
+I18N.en.keys[4]="← → or Space / Page Down / Page Up : previous / next step — a presentation clicker or USB foot pedal works, so your hands stay on the iron · + − 0 : zoom in / out / fit · Esc : close the panel or full screen";
+I18N.zh.keys[4]="← → 或 空白鍵／Page Down／Page Up：上一步／下一步——可用簡報遙控器或 USB 腳踏開關，雙手不用離開烙鐵·+ − 0 ：放大／縮小／整塊板·Esc ：關閉面板或全螢幕";
+try{ const th=localStorage.getItem("elvisTheme"); if(th==="light"||th==="dark") document.documentElement.dataset.theme=th; }catch(e){}
+const tut={on:false,idx:0,placed:[],wrong:0,hint:false,done:false,mistakes:0,msg:null,ok:true};
+try{ tut.on=localStorage.getItem("elvisTut")==="1"; }catch(e){}
+let LANG="en", LI=0;
+try{ const s=localStorage.getItem("elvisLang"); if(s==="zh"||s==="en") LANG=s; const l=localStorage.getItem("elvisLayout"); if(l!==null&&+l>=0&&+l<DATA.layouts.length) LI=+l; }catch(e){}
+// Perfboard only (the user builds on the soldered perfboard, not a breadboard). Add ?bb=1 to the URL to bring the breadboard layouts back.
+const SHOW_BB=/[?&]bb=1\b/.test(location.search); { const pb=DATA.layouts.findIndex(x=>x.kind==="perfboard"); if(!SHOW_BB&&pb>=0) LI=pb; }
+const t=(k,...a)=>{let s=I18N[LANG][k]; a.forEach((v,i)=>s=s.split("%"+(i+1)).join(v)); return s;};
+const tx=o=>o?(typeof o==="string"?o:(o[LANG]||o.en)):"";
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const $=id=>document.getElementById(id);
+const POLAR=new Set(["diode","led","ecap","npn","ic","buzzer","battery","pot","tact4","hall"]);
+let L, partsById, partStep, cur=0, showAll=false, selected=null;
+
+/* ---------------- text helpers ---------------- */
+const holeText=l=>tx(l.name);
+function leadChip(p,l){
+  const lab=l.label||"", N=I18N[LANG].names; let cls="";
+  if(["A","+"].includes(lab)) cls="p"; else if(["K","−"].includes(lab)) cls="n";
+  let s=N[lab];
+  if(p.kind==="led") s=lab==="A"?N.ledA:N.ledK;
+  else if(p.kind==="buzzer"||p.kind==="battery") s=lab==="+"?N.bzP:N.bzN;
+  else if(p.kind==="tact4") s=I18N[LANG].tact[l.pin];
+  else if(p.kind==="testpin") s=(LANG==="zh"?"測試針 ":"Test pin ")+p.value;
+  else if(p.kind==="reed") s=I18N[LANG].reedLead.replace("%1",l.pin);
+  else if(p.kind==="ic"||p.kind==="pot"||p.kind==="header") s=N.pin.replace("%1",l.pin);
+  else if(p.kind==="wire") s=N.end.replace("%1",l.pin);
+  else if(!s) s=N.lead.replace("%1",l.pin);
+  return `<span class="chip ${cls}">${s}</span>`;
+}
+function polarityHTML(p){
+  const P=I18N[LANG].pol, k=p.kind;
+  if(k==="wire") return "";
+  if(k==="diode") return `<div class="polbox">${P.diode.replace("%1",p.value==="1N4148"?P.d4148:P.d5819)}</div>`;
+  if(k==="ic") return `<div class="polbox">${P.ic}${p.socket?" "+P.icSocket:""}</div>`;
+  if(k==="tact4") return `<div class="polbox">${t("tactPol")}</div>`;
+  if(POLAR.has(k)) return `<div class="polbox">${P[k]}</div>`;
+  return `<div class="polbox np">${P[k]||""}</div>`;
+}
+function wireText(p){
+  if(p.text) return tx(p.text);
+  if(p.bridge) return t("bridgeAuto",p.copperNames[0].join(" → "));
+  if(p.copper&&p.copper.length) return t("jumpAuto",holeText(p.leads[0]),holeText(p.leads[1]))+" "+t("jumpBridge",p.copperNames.map(c=>c.join("–")).join(", "));
+  return t("wireAuto",p.net);
+}
+function leadTable(p){
+  if(p.kind==="wire") return `<table><tr><th>${t("from")}</th><th>${t("to")}</th><th>${t("net")}</th>${p.span?`<th>${t("spanH")}</th>`:""}</tr><tr><td class="hole">${holeText(p.leads[0])}</td><td class="hole">${holeText(p.leads[1])}</td><td class="mute small">${p.net||""}</td>${p.span?`<td><b>${t("spanCell",p.span,(p.span*0.254).toFixed(1))}</b><div class="mute small">${t("spanCut",(p.span*0.254+1).toFixed(1))}</div></td>`:""}</tr></table>`;
+  return `<table><tr><th>${t("lead")}</th><th>${t("hole")}</th><th>${t("net")}</th></tr>${p.leads.map(l=>`<tr><td>${leadChip(p,l)}${p.kind==="ic"&&l.label?`<div class="mute small">${l.label}</div>`:""}</td><td class="hole">${holeText(l)}</td><td class="mute small">${l.net||""}</td></tr>`).join("")}</table>`;
+}
+function partTitle(p){ if(p.kind==="wire") return p.bridge?t("bridge"):t("jumper"); return p.ref+" · "+p.value; }
+function probeHole(ref){ if(!ref) return null; const [r,pin]=ref.split("."); const p=partsById[r]; return p?(p.leads.find(l=>l.pin===pin)||null):null; }
+
+/* ---------------- three.js scene ---------------- */
+const viewer=$("viewer");
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"low-power"});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2)); viewer.prepend(renderer.domElement);
+const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(38,1,0.5,900);
+const controls=new THREE.OrbitControls(camera,renderer.domElement); controls.enableDamping=true; controls.maxPolarAngle=Math.PI*0.49;
+controls.minDistance=6; controls.maxDistance=260; controls.zoomSpeed=1.1; controls.rotateSpeed=0.8; controls.screenSpacePanning=true;
+controls.touches={ONE:THREE.TOUCH.ROTATE,TWO:THREE.TOUCH.DOLLY_PAN};
+let panMode=false;
+function setPan(on){ panMode=on; $("zPan").setAttribute("aria-pressed",on); }   // on = one finger / left drag rotates & tilts instead of moving
+function zoomBy(f){ autoFit=null; const tg=controls.target, off=camera.position.clone().sub(tg); const d=Math.min(controls.maxDistance,Math.max(controls.minDistance,off.length()*f));
+  tween={from:tg.clone(),to:tg.clone(),cfrom:camera.position.clone(),cto:tg.clone().add(off.setLength(d)),t:0}; }
+scene.add(new THREE.HemisphereLight(0xffffff,0x667766,0.85));
+const sun=new THREE.DirectionalLight(0xffffff,0.75); sun.position.set(20,60,40); scene.add(sun);
+const sun2=new THREE.DirectionalLight(0xffffff,0.45); sun2.position.set(-20,-60,-30); scene.add(sun2);
+const table=new THREE.Mesh(new THREE.PlaneGeometry(600,600),new THREE.MeshStandardMaterial({color:0x999999}));
+table.rotation.x=-Math.PI/2; table.position.y=-1.05; scene.add(table);
+function applyTheme(){ scene.background=new THREE.Color(css("--scene")); table.material.color=new THREE.Color(css("--table")); }
+let world=new THREE.Group(); scene.add(world);
+const marks=new THREE.Group(); scene.add(marks);
+const V=(x,y,z)=>new THREE.Vector3(x,y,z), UP=V(0,1,0);
+const ROWZ={a:3,b:4,c:5,d:6,e:7,f:10,g:11,h:12,i:13,j:14}, RAILZ={TP:0,TN:1,BN:16,BP:17};
+const FONT="IBM Plex Mono, Menlo, PingFang TC, monospace";
+
+function bbTexture(letter){
+  const BX0=-1.5,BX1=65,BZ0=-1.6,BZ1=18.6,S=24, c=document.createElement("canvas"); c.width=(BX1-BX0)*S; c.height=(BZ1-BZ0)*S;
+  const g=c.getContext("2d"), X=x=>(x-BX0)*S, Z=z=>(z-BZ0)*S;
+  g.fillStyle="#f4f2ea"; g.fillRect(0,0,c.width,c.height);
+  g.fillStyle="#e2dfd3"; g.fillRect(X(-1),Z(8.1),X(65)-X(-1),Z(8.9)-Z(8.1));
+  const line=(z,col)=>{g.strokeStyle=col;g.lineWidth=3;g.beginPath();g.moveTo(X(0),Z(z));g.lineTo(X(64),Z(z));g.stroke();};
+  line(-0.75,"#d33");line(1.7,"#2a5fc4");line(15.3,"#2a5fc4");line(17.75,"#d33");
+  g.fillStyle="#2b2b2b";
+  for(let col=1;col<=63;col++) for(const z of Object.values(ROWZ).concat(Object.values(RAILZ))) g.fillRect(X(col)-4,Z(z)-4,8,8);
+  g.font=`600 ${S*0.48}px ${FONT}`; g.textAlign="center"; g.textBaseline="middle"; g.fillStyle="#555";
+  for(let col=1;col<=63;col++) if(col===1||col%5===0){ g.fillText(col,X(col),Z(2.35)); g.fillText(col,X(col),Z(14.75)); }
+  for(const [r,z] of Object.entries(ROWZ)){ g.fillText(r,X(-0.6),Z(z)); g.fillText(r,X(64.3),Z(z)); }
+  g.fillStyle="#c22"; g.fillText("+",X(-0.6),Z(0)); g.fillText("+",X(-0.6),Z(17));
+  g.fillStyle="#24c"; g.fillText("−",X(-0.6),Z(1)); g.fillText("−",X(-0.6),Z(16));
+  if(letter){ g.fillStyle="#a4561f"; g.font=`700 ${S*1.3}px ${FONT}`; g.fillText(letter,X(64.3),Z(8.5)); }
+  const tex=new THREE.CanvasTexture(c); tex.anisotropy=8; return {tex,BX0,BX1,BZ0,BZ1};
+}
+function pbTexture(cols,rows,under){
+  const green=L&&L.pbStyle==="green", S=32, X0=green?-2:-1.2, Z0=green?-2:-1.2, X1=green?cols+3:cols+1.8, Z1=green?rows+3:rows+1.8, c=document.createElement("canvas");
+  c.width=(X1-X0)*S; c.height=(Z1-Z0)*S; const g=c.getContext("2d"), X=x=>(x-X0)*S, Z=z=>(under?(Z1-z):(z-Z0))*S;
+  const lab=(txt,x,y)=>{ if(!under){ g.fillText(txt,X(x),Z(y)); return; } g.save(); g.translate(X(x),Z(y)); g.scale(1,-1); g.fillText(txt,0,0); g.restore(); };
+  if(green){ // double-sided plated board: green solder mask, tinned pads on both sides, 4 mounting holes, letters on the long edges, numbers on the short edges
+    g.fillStyle="#1f7a45"; g.fillRect(0,0,c.width,c.height);
+    for(let x=1;x<=cols;x++) for(let y=1;y<=rows;y++){
+      g.fillStyle="#d4d8da"; g.beginPath(); g.arc(X(x),Z(y),S*0.37,0,Math.PI*2); g.fill();
+      g.fillStyle="#233029"; g.beginPath(); g.arc(X(x),Z(y),S*0.15,0,Math.PI*2); g.fill(); }
+    for(const [hx,hz] of [[X0+1.2,Z0+1.2],[X1-1.2,Z0+1.2],[X0+1.2,Z1-1.2],[X1-1.2,Z1-1.2]]){
+      g.fillStyle="#d4d8da"; g.beginPath(); g.arc(X(hx),Z(hz),S*0.62,0,Math.PI*2); g.fill();
+      g.fillStyle="#101512"; g.beginPath(); g.arc(X(hx),Z(hz),S*0.4,0,Math.PI*2); g.fill(); }
+    g.fillStyle="#eef3ee"; g.font=`600 ${S*0.46}px ${FONT}`; g.textAlign="center"; g.textBaseline="middle";
+    for(let x=1;x<=cols;x++){ const a=colName(x); lab(a,x,-0.3); lab(a,x,rows+1.3); }
+    for(let y=1;y<=rows;y++){ lab(String(y),-0.45,y); lab(String(y),cols+1.45,y); }
+  }else{
+    g.fillStyle="#d9c08f"; g.fillRect(0,0,c.width,c.height);
+    for(let x=1;x<=cols;x++) for(let y=1;y<=rows;y++){
+      g.fillStyle="#c58a4a"; g.beginPath(); g.arc(X(x),Z(y),S*0.33,0,Math.PI*2); g.fill();
+      g.fillStyle="#3a2c1c"; g.beginPath(); g.arc(X(x),Z(y),S*0.14,0,Math.PI*2); g.fill(); }
+    g.fillStyle="#5b4528"; g.font=`600 ${S*0.4}px ${FONT}`; g.textAlign="center"; g.textBaseline="middle";
+    for(let x=1;x<=cols;x++){ lab(String(x).padStart(2,"0"),x,0.2); lab(String(x).padStart(2,"0"),x,rows+0.8); }
+    const rowName=n=>{ let s=""; while(n){ const k=(n-1)%26; s=String.fromCharCode(65+k)+s; n=Math.floor((n-1)/26); } return s; };
+    for(let y=1;y<=rows;y++){ const a=rowName(y); lab(a,0.2,y); lab(a,cols+0.8,y); }
+  }
+  const tex=new THREE.CanvasTexture(c); tex.anisotropy=8; return {tex,X0,X1,Z0,Z1};
+}
+const colName=x=>String.fromCharCode(65+(x-1)%26)+(x>26?"′":"");   // silkscreen repeats A–Z; second run shown as A′–Z′
+function boardMesh(tex,x0,x1,z0,z1,thick,side,under){
+  const m=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,thick,z1-z0),[0,1,2,3,4,5].map(i=>new THREE.MeshStandardMaterial(i===2?{map:tex,roughness:.9}:(i===3&&under)?{map:under,roughness:.9}:{color:side,roughness:.9})));
+  m.position.set((x0+x1)/2,-thick/2,(z0+z1)/2); return m;
+}
+function sprite(text,fg="#fff",bg="rgba(20,24,22,.88)",scale=1){
+  const c=document.createElement("canvas"), g=c.getContext("2d"); g.font=`600 40px ${FONT}`;
+  const w=Math.ceil(g.measureText(text).width)+28; c.width=w; c.height=60; g.font=`600 40px ${FONT}`;
+  g.fillStyle=bg; g.beginPath(); g.roundRect?g.roundRect(0,0,w,60,12):g.rect(0,0,w,60); g.fill();
+  g.fillStyle=fg; g.textBaseline="middle"; g.fillText(text,14,32);
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));
+  s.scale.set(w/60*1.1*scale,1.1*scale,1); s.renderOrder=999; return s;
+}
+function mat(color,opts={}){return new THREE.MeshStandardMaterial(Object.assign({color,roughness:0.55,metalness:0.05},opts));}
+const LEADMAT=mat(0xb9bcbf,{metalness:0.8,roughness:0.35});
+function rod(a,b,r,m){ const d=b.clone().sub(a),len=d.length(); if(len<1e-4) return new THREE.Object3D();
+  const mesh=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,10),m); mesh.position.copy(a).add(b).multiplyScalar(0.5);
+  mesh.quaternion.setFromUnitVectors(UP,d.normalize()); return mesh; }
+function poly(g,pts,r,m){for(let i=0;i<pts.length-1;i++) g.add(rod(pts[i],pts[i+1],r,m));}
+const BANDS=["#111","#7a4a1c","#d22","#f07a10","#f2d21b","#2a9a3a","#2456d6","#8d3fbf","#888","#fff"];
+// 4-band code (carbon film): digit, digit, multiplier, gold tolerance. e.g. 3.3k = orange orange red gold
+const GOLD="#c9a227", SILVER="#c0c4c8";
+function bandColors(v){ const m=v.match(/([\d.]+)\s*([kM]?)/); let x=parseFloat(m[1]); if(m[2]==="k")x*=1e3; if(m[2]==="M")x*=1e6;
+  const e=Math.floor(Math.log10(x))-1, s=String(Math.round(x/10**e)).padStart(2,"0");
+  return [BANDS[+s[0]],BANDS[+s[1]],e===-1?GOLD:e===-2?SILVER:BANDS[e],GOLD]; }
+function axial(g,a,b,{len,rad,body,bands}){
+  const dist=a.distanceTo(b), h=1.3;
+  if(dist>=2.6){
+    const L2=Math.min(len,dist-0.6), mid=a.clone().add(b).multiplyScalar(0.5).setY(h), dir=b.clone().sub(a).setY(0).normalize();
+    const e1=mid.clone().addScaledVector(dir,-L2/2), e2=mid.clone().addScaledVector(dir,L2/2);
+    poly(g,[a,V(a.x,h,a.z),e1],0.09,LEADMAT); poly(g,[b,V(b.x,h,b.z),e2],0.09,LEADMAT);
+    g.add(rod(e1,e2,rad,mat(body)));
+    bands.forEach(([f,col,w])=>{ const p=e1.clone().lerp(e2,f); g.add(rod(p.clone().addScaledVector(dir,-w/2),p.clone().addScaledVector(dir,w/2),rad*1.04,mat(col))); });
+  }else{
+    const top=V(a.x,len+1.6,a.z), bot=V(a.x,0.9,a.z);
+    g.add(rod(a,bot,0.09,LEADMAT)); g.add(rod(bot,top,rad,mat(body)));
+    poly(g,[top,V(a.x,top.y+0.5,a.z),V(b.x,top.y+0.5,b.z),b],0.09,LEADMAT);
+    bands.forEach(([f,col,w])=>{ const p=bot.clone().lerp(top,f); g.add(rod(p.clone().addScaledVector(UP,-w/2),p.clone().addScaledVector(UP,w/2),rad*1.04,mat(col))); });
+  }
+}
+const WIRECOL={red:0xd93030,black:0x222222,orange:0xf08a24,yellow:0xe8c616,white:0xeeeeee,blue:0x2f66d0,green:0x2f9a4a,purple:0x9b4dd6};
+const NETCOL=[0x2f66d0,0x2f9a4a,0xf08a24,0xe8c616,0x8d3fbf,0x17a2a2,0xeeeeee];
+function netColor(net){ let h=0; for(const ch of net||"") h=(h*31+ch.charCodeAt(0))>>>0; return NETCOL[h%NETCOL.length]; }
+function arcWire(g,a,b,color,lift){ const d=a.distanceTo(b), h=(lift??0.5)+Math.min(d*0.12,4);
+  const curve=new THREE.CatmullRomCurve3([a,V(a.x,0.5,a.z),a.clone().lerp(b,0.5).setY(h),V(b.x,0.5,b.z),b]);
+  g.add(new THREE.Mesh(new THREE.TubeGeometry(curve,40,0.17,8,false),mat(color,{roughness:0.45}))); }
+const COPPER=new THREE.MeshStandardMaterial({color:0xb8682e,metalness:.25,roughness:.55});
+const SOLDER=new THREE.MeshStandardMaterial({color:0xc9ccd0,metalness:.9,roughness:.25});
+const UNDER=-0.63;
+function copperPath(g,path){
+  const pts=path.map(([x,z])=>V(x,UNDER,z));
+  for(let i=0;i<pts.length-1;i++){ const a=pts[i],b=pts[i+1],m=a.clone().add(b).multiplyScalar(.5),len=a.distanceTo(b);
+    const bx=new THREE.Mesh(new THREE.BoxGeometry(len+0.5,0.05,0.5),COPPER); bx.position.copy(m); bx.rotation.y=Math.atan2(-(b.z-a.z),b.x-a.x); g.add(bx); }
+  pts.forEach(p=>{ const d=new THREE.Mesh(new THREE.CylinderGeometry(0.33,0.33,0.06,16),COPPER); d.position.copy(p); g.add(d); });
+}
+let wireLayer=0, wireArc={};
+// 2-board layout: straight jumpers shaped like a staple, lifted just over the parts beneath them;
+// wires that cross in plan get heights at least one wire-thickness apart, so no two wires touch.
+const PART_H={ic:1.75,ecap:5.1,led:4.9,npn:3.2,pot:4.9,tact4:3.7,res:1.85,diode:1.85,ccap:2.95,reed:1.35,hall:2.7,header:2.7};
+function computeArcs(){
+  wireArc={}; if(L.key!=="zoned") return;
+  const shapes=[];
+  for(const p of L.parts){ if(p.kind==="wire"||p.off||!PART_H[p.kind]) continue;
+    const W=p.leads.map(l=>l.w), xs=W.map(w=>w[0]), zs=W.map(w=>w[1]), h=PART_H[p.kind];
+    if(["res","diode","reed"].includes(p.kind)) shapes.push({seg:[W[0],W[1]],r:0.65,h});
+    else if(p.kind==="ccap") shapes.push({seg:[W[0],W[1]],r:1.05,h});
+    else if(["ecap","led"].includes(p.kind)) shapes.push({disc:[(xs[0]+xs[1])/2,(zs[0]+zs[1])/2],r:p.kind==="ecap"?1.45:1.3,h});
+    else if(["npn","hall"].includes(p.kind)) shapes.push({disc:W[1],r:1.3,h});
+    else { const m=p.kind==="tact4"?2.6:p.kind==="pot"?1.3:0.65; shapes.push({box:[Math.min(...xs)-m,Math.min(...zs)-m,Math.max(...xs)+m,Math.max(...zs)+m],h}); } }
+  const dSeg=(px,pz,a,b)=>{ const vx=b[0]-a[0],vz=b[1]-a[1],L2=vx*vx+vz*vz||1, t=Math.max(0,Math.min(1,((px-a[0])*vx+(pz-a[1])*vz)/L2)); return Math.hypot(px-a[0]-t*vx,pz-a[1]-t*vz); };
+  const under=(px,pz)=>{ let h=0; for(const s of shapes){ const inside=s.seg?dSeg(px,pz,s.seg[0],s.seg[1])<s.r:s.disc?Math.hypot(px-s.disc[0],pz-s.disc[1])<s.r:(px>s.box[0]&&px<s.box[2]&&pz>s.box[1]&&pz<s.box[3]); if(inside&&s.h>h) h=s.h; } return h; };
+  const cross=(a,b,c,d)=>{ const o=(p,q,r)=>Math.sign((q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0])); return o(a,b,c)*o(a,b,d)<0&&o(c,d,a)*o(c,d,b)<0; };
+  const placed=[];
+  const wires=L.parts.filter(p=>p.kind==="wire"&&!p.bridge&&!p.leads.some(l=>l.elvis)).sort((x,y)=>Math.hypot(x.leads[0].w[0]-x.leads[1].w[0],x.leads[0].w[1]-x.leads[1].w[1])-Math.hypot(y.leads[0].w[0]-y.leads[1].w[0],y.leads[0].w[1]-y.leads[1].w[1]));
+  for(const p of wires){ const a=p.leads[0].w, b=p.leads[1].w, n=Math.max(8,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])*4)); let hp=0;
+    for(let i=1;i<n;i++){ const t=i/n, x=a[0]+(b[0]-a[0])*t, z=a[1]+(b[1]-a[1])*t; if(Math.hypot(x-a[0],z-a[1])<0.55||Math.hypot(x-b[0],z-b[1])<0.55) continue; hp=Math.max(hp,under(x,z)); }
+    let H=Math.max(0.45,hp+0.4); const clash=placed.filter(q=>cross(a,b,q.a,q.b)||(Math.hypot(a[0]-q.a[0],a[1]-q.a[1])<0.01));
+    for(let guard=0;guard<40&&clash.some(q=>Math.abs(q.H-H)<0.5);guard++) H+=0.25;
+    wireArc[p.id]=H; placed.push({a,b,H}); }
+}
+function stapleWire(g,a,b,H,color,r){
+  const m=mat(color,{roughness:0.45}), dir=b.clone().sub(a).setY(0), len=dir.length(); dir.normalize();
+  const k=Math.min(0.35,len/4), top1=a.clone().addScaledVector(dir,k).setY(H), top2=b.clone().addScaledVector(dir,-k).setY(H);
+  const pts=[a,V(a.x,H-k,a.z),top1,top2,V(b.x,H-k,b.z),b];
+  const curve=new THREE.CatmullRomCurve3(pts,false,"centripetal",0.2);
+  g.add(new THREE.Mesh(new THREE.TubeGeometry(curve,48,r,8,false),m));
+}
+function routedWire(g,a,b,route,color,r){
+  const y=0.42+0.09*(wireLayer++%4), m=mat(color,{roughness:0.45});
+  const pts=[a,V(a.x,y,a.z)].concat(route.slice(1,-1).map(([x,z])=>V(x,y,z))).concat([V(b.x,y,b.z),b]);
+  poly(g,pts,r,m); pts.slice(1,-1).forEach(q=>{ const s=new THREE.Mesh(new THREE.SphereGeometry(r,10,8),m); s.position.copy(q); g.add(s); });
+}
+// Y213 reed switch, true size: glass 2 mm x 14 mm (0.79 x 5.5 pitches), two flat blades overlapping in the middle
+function reedModel(g,c,dir,lift){
+  const L2=2.75, glassM=mat(0xd8f2ff,{transparent:true,opacity:0.38,roughness:0.05,metalness:0.1,depthWrite:false});
+  const q=new THREE.Quaternion().setFromUnitVectors(V(1,0,0),dir);
+  const add=(geo,m,x,y,z)=>{ const o=new THREE.Mesh(geo,m); o.position.set(x,y,z); o.position.applyQuaternion(q).add(c); o.quaternion.copy(q); g.add(o); return o; };
+  const tube=new THREE.CylinderGeometry(0.39,0.39,L2*2-0.8,24); tube.rotateZ(Math.PI/2); add(tube,glassM,0,0,0);
+  [-1,1].forEach(sd=>{ const cap=new THREE.CylinderGeometry(0.39,0.12,0.4,20); cap.rotateZ(sd*-Math.PI/2); add(cap,glassM,sd*(L2-0.2),0,0); });
+  const blade=mat(0x8a8f96,{metalness:0.85,roughness:0.3}), gold=mat(0xc9a24a,{metalness:0.9,roughness:0.25});
+  add(new THREE.BoxGeometry(2.9,0.06,0.22),blade,-1.15,0.05,0); add(new THREE.BoxGeometry(2.9,0.06,0.22),blade,1.15,-0.05,0);
+  add(new THREE.BoxGeometry(0.6,0.07,0.23),gold,-0.05,0.05,0); add(new THREE.BoxGeometry(0.6,0.07,0.23),gold,0.05,-0.05,0);
+  return [c.clone().addScaledVector(dir,-L2),c.clone().addScaledVector(dir,L2)];
+}
+function holeV(l){ return V(l.w[0],l.elvis?0.2:0,l.w[1]); }
+function hallTex(txt){ const c=document.createElement("canvas"); c.width=128; c.height=140; const g=c.getContext("2d");
+  g.fillStyle="#1b1b1b"; g.fillRect(0,0,128,140); g.fillStyle="#e0e0e0"; g.font=`600 34px ${FONT}`; g.textAlign="center"; g.fillText(txt,64,70); return new THREE.CanvasTexture(c); }
+function icTex(p){
+  const n=p.npins/2, c=document.createElement("canvas"); c.width=64*n; c.height=160; const g=c.getContext("2d");
+  g.fillStyle="#1c1c1e"; g.fillRect(0,0,c.width,c.height); g.fillStyle="#d8d8d8"; g.font=`600 40px ${FONT}`; g.textAlign="center"; g.textBaseline="middle";
+  g.fillText(p.value,c.width/2,62); g.font=`34px ${FONT}`; g.fillStyle="#9a9a9a"; g.fillText(p.ref,c.width/2,112);
+  return new THREE.CanvasTexture(c);
+}
+function build(p){
+  const g=new THREE.Group(), L2=p.leads.map(holeV), by=lab=>L2[p.leads.findIndex(l=>l.label===lab)];
+  switch(p.kind){
+    case "wire":
+      (p.copper||[]).forEach(path=>copperPath(g,path));
+      if(wireArc[p.id]!==undefined){ stapleWire(g,L2[0],L2[1],wireArc[p.id],WIRECOL[p.color]||netColor(p.net),p.link?0.2:0.17); break; }
+      if(p.route&&L.kind==="breadboard"){ routedWire(g,L2[0],L2[1],p.route,WIRECOL[p.color]||netColor(p.net),p.link?0.21:0.17); break; }
+      if(!p.bridge){ if(L.kind==="perfboard"){ const a=L2[0],b=L2[1],cv=new THREE.CatmullRomCurve3([a,V(a.x,0.45,a.z),a.clone().lerp(b,0.5).setY(0.5),V(b.x,0.45,b.z),b]);
+        g.add(new THREE.Mesh(new THREE.TubeGeometry(cv,40,0.17,8,false),mat(WIRECOL[p.color]||netColor(p.net),{roughness:0.45}))); }
+        else arcWire(g,L2[0],L2[1],WIRECOL[p.color]||netColor(p.net),p.copper?0.3:0.5); }
+      break;
+    case "res": { const bc=bandColors(p.value); axial(g,L2[0],L2[1],{len:2.5,rad:0.48,body:0xd8c08a,bands:[[.2,bc[0],.24],[.37,bc[1],.24],[.54,bc[2],.24],[.84,bc[3],.24]]}); break; }
+    case "diode": { const sig=p.dtype==="signal", kFirst=p.leads[0].label==="K"; axial(g,L2[0],L2[1],{len:sig?1.6:2.1,rad:sig?0.34:0.5,body:sig?0xd7782a:0x1d1d1d,bands:[[kFirst?0.15:0.85,sig?"#111":"#cfcfcf",0.28]]}); break; }
+    case "ccap": {
+      const mid=L2[0].clone().add(L2[1]).multiplyScalar(0.5); mid.y=1.9; const dir=L2[1].clone().sub(L2[0]).setY(0).normalize();
+      const disc=new THREE.Mesh(new THREE.CylinderGeometry(0.95,0.95,0.38,20),mat(/^10n/.test(p.value)?0x3d7fd1:0xe1a227));
+      disc.position.copy(mid); disc.quaternion.setFromUnitVectors(UP,V(-dir.z,0,dir.x)); g.add(disc);
+      const o=dir.clone().multiplyScalar(0.5);
+      poly(g,[L2[0],V(L2[0].x,0.6,L2[0].z),mid.clone().sub(o).setY(1.2)],0.08,LEADMAT);
+      poly(g,[L2[1],V(L2[1].x,0.6,L2[1].z),mid.clone().add(o).setY(1.2)],0.08,LEADMAT); break; }
+    case "ecap": {
+      const P=by("+"),N=by("−"), r=(p.dia||5)/2/2.54, h=4.4, base=0.6, mid=P.clone().add(N).multiplyScalar(0.5), dir=N.clone().sub(P).setY(0).normalize();
+      const c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,28),mat(0x1f3550,{roughness:0.4})); c.position.set(mid.x,base+h/2,mid.z); g.add(c);
+      const top=new THREE.Mesh(new THREE.CylinderGeometry(r*0.98,r*0.98,0.05,28),mat(0xb8bcc2,{metalness:.7})); top.position.set(mid.x,base+h+0.02,mid.z); g.add(top);
+      const st=new THREE.Mesh(new THREE.CylinderGeometry(r*1.01,r*1.01,h*0.96,28,1,true,0,Math.PI*0.45),mat(0xdfe3e8,{side:THREE.DoubleSide}));
+      st.position.copy(c.position); st.rotation.y=Math.atan2(dir.x,dir.z)-Math.PI*0.225; g.add(st);
+      poly(g,[P,V(P.x,0.3,P.z),mid.clone().addScaledVector(dir,-r*0.4).setY(base)],0.08,LEADMAT);
+      poly(g,[N,V(N.x,0.3,N.z),mid.clone().addScaledVector(dir,r*0.4).setY(base)],0.08,LEADMAT); break; }
+    case "led": {
+      const A=by("A"),K=by("K"), mid=A.clone().add(K).multiplyScalar(0.5), col=p.color==="red"?0xff2a2a:0x22e05a;
+      const lm=mat(col,{transparent:true,opacity:0.82,emissive:col,emissiveIntensity:0.25}), base=1.6;
+      const body=new THREE.Mesh(new THREE.CylinderGeometry(0.98,0.98,2.2,24),lm); body.position.set(mid.x,base+1.1,mid.z); g.add(body);
+      const dome=new THREE.Mesh(new THREE.SphereGeometry(0.98,24,12,0,Math.PI*2,0,Math.PI/2),lm); dome.position.set(mid.x,base+2.2,mid.z); g.add(dome);
+      const fl=new THREE.Mesh(new THREE.CylinderGeometry(1.15,1.15,0.3,24),lm); fl.position.set(mid.x,base+0.15,mid.z); g.add(fl);
+      const kd=K.clone().sub(A).setY(0).normalize();
+      const flat=new THREE.Mesh(new THREE.BoxGeometry(0.25,0.34,1.6),mat(0x222222)); flat.position.set(mid.x+kd.x*1.08,base+0.15,mid.z+kd.z*1.08); flat.rotation.y=Math.atan2(kd.x,kd.z)+Math.PI/2; g.add(flat);
+      poly(g,[A,V(A.x,0.4,A.z),V(mid.x-kd.x*0.4,base,mid.z-kd.z*0.4)],0.08,LEADMAT);
+      poly(g,[K,V(K.x,0.4,K.z),V(mid.x+kd.x*0.4,base,mid.z+kd.z*0.4)],0.08,LEADMAT); break; }
+    case "npn": {
+      const m=L2[1], u=L2[2].clone().sub(L2[0]).setY(0).normalize(), n=u.clone().cross(UP), d=n.clone().negate();
+      const half=new THREE.Mesh(new THREE.CylinderGeometry(1.05,1.05,2.1,24,1,false,0,Math.PI),mat(0x1b1b1b));
+      half.position.set(m.x,2.0,m.z); half.rotation.y=Math.atan2(-d.z,d.x); g.add(half);
+      const face=new THREE.Mesh(new THREE.PlaneGeometry(2.1,2.1),mat(0x4a4a4a)); face.position.set(m.x+n.x*0.01,2.0,m.z+n.z*0.01); face.rotation.y=Math.atan2(n.x,n.z); g.add(face);
+      L2.forEach((q,i)=>poly(g,[q,V(q.x,0.9,q.z),V(m.x+u.x*(i-1)*0.5-n.x*0.3,0.95,m.z+u.z*(i-1)*0.5-n.z*0.3)],0.07,LEADMAT)); break; }
+    case "ic": {
+      const n=p.npins/2, p1=L2[0], pn=L2[n-1], pN=L2[p.npins-1], u=pn.clone().sub(p1).normalize(), v=pN.clone().sub(p1).normalize();
+      const len=pn.distanceTo(p1)+0.9, wid=pN.distanceTo(p1)-0.5, ctr=p1.clone().add(pn).add(pN).add(L2[n]).multiplyScalar(0.25);
+      const body=new THREE.Mesh(new THREE.BoxGeometry(len,1.3,wid),[0,1,2,3,4,5].map(i=>i===2?new THREE.MeshStandardMaterial({map:icTex(p),roughness:.7}):mat(0x1c1c1e)));
+      body.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(u,UP,u.clone().cross(UP)));
+      body.position.set(ctr.x,1.05,ctr.z); g.add(body);
+      const notch=new THREE.Mesh(new THREE.SphereGeometry(0.4,16,8,0,Math.PI*2,0,Math.PI/2),mat(0x050505)); notch.position.copy(ctr.clone().addScaledVector(u,-len/2).setY(1.62)); notch.scale.y=0.3; g.add(notch);
+      const dot=new THREE.Mesh(new THREE.CylinderGeometry(0.22,0.22,0.04,14),mat(0xdddddd)); dot.position.copy(p1.clone().addScaledVector(u,0.35).addScaledVector(v,0.55).setY(1.72)); g.add(dot);
+      if(p.socket){ const s=new THREE.Mesh(new THREE.BoxGeometry(len+0.3,0.35,wid+1.6),mat(0x2a2a2a)); s.quaternion.copy(body.quaternion); s.position.set(ctr.x,0.18,ctr.z); g.add(s); }
+      L2.forEach(q=>{ const along=ctr.clone().sub(q).setY(0).dot(v)>0?v:v.clone().negate(), e=q.clone().addScaledVector(along,0.45);
+        poly(g,[V(q.x,0.05,q.z),V(q.x,0.6,q.z),V(e.x,0.6,e.z)],0.09,LEADMAT); }); break; }
+    case "pot": {
+      const m=L2[1], u=L2[2].clone().sub(L2[0]).setY(0).normalize(), b=new THREE.Mesh(new THREE.BoxGeometry(3.8,3.9,1.9),mat(0x2f62c9));
+      b.position.set(m.x,2.6,m.z); b.rotation.y=Math.atan2(-u.z,u.x); g.add(b);
+      const scr=new THREE.Mesh(new THREE.CylinderGeometry(0.42,0.42,0.4,16),mat(0xd4b25a,{metalness:.8})); scr.position.copy(m.clone().addScaledVector(u,-1.3).setY(4.7)); g.add(scr);
+      L2.forEach(q=>g.add(rod(q,V(q.x,0.7,q.z),0.08,LEADMAT))); break; }
+    case "hall": {
+      const m=L2[1], u=L2[2].clone().sub(L2[0]).setY(0).normalize(), n=u.clone().cross(UP);
+      const body=new THREE.Mesh(new THREE.BoxGeometry(1.6,1.75,0.6),[0,1,2,3,4,5].map(i=>i===4?new THREE.MeshStandardMaterial({map:hallTex(p.value),roughness:.6}):mat(0x1b1b1b)));
+      body.position.set(m.x,1.7,m.z); body.rotation.y=Math.atan2(n.x,n.z); g.add(body);
+      L2.forEach((q,i)=>poly(g,[q,V(q.x,0.8,q.z),V(m.x+u.x*(i-1)*0.5,0.85,m.z+u.z*(i-1)*0.5)],0.06,LEADMAT));
+      const mg=new THREE.Group(), half=(c)=>new THREE.Mesh(new THREE.BoxGeometry(1.1,0.9,1.4),mat(c));
+      const nP=half(0xc8342c), sP=half(0x2f5fbf); nP.position.x=-0.55; sP.position.x=0.55; mg.add(nP); mg.add(sP);
+      mg.position.set(m.x,5.2,m.z); mg.rotation.y=Math.atan2(n.x,n.z); g.add(mg);   // held above the sensor, clear of every part
+      poly(g,[V(m.x,2.65,m.z),V(m.x,4.7,m.z)],0.04,mat(0xbbbbbb,{transparent:true,opacity:.6}));
+      const lbl=sprite("magnet / 磁鐵","#fff","rgba(150,30,30,.85)",0.5); lbl.position.set(m.x,6.4,m.z); g.add(lbl);
+      break; }
+    case "testpin": {
+      const q=L2[0], gnd=p.ref.startsWith("TG");
+      g.add(rod(V(q.x,0,q.z),V(q.x,2.9,q.z),0.13,mat(0xd9b44a,{metalness:.85,roughness:.25})));
+      const col=new THREE.Mesh(new THREE.BoxGeometry(0.95,0.95,0.95),mat(gnd?0x1a1a1a:0xc8342c)); col.position.set(q.x,0.5,q.z); g.add(col);
+      const lb=sprite(p.ref+" "+p.value,gnd?"#e8e8e8":"#fff",gnd?"rgba(20,20,20,.85)":"rgba(170,40,40,.88)",0.42); lb.position.set(q.x,3.6,q.z); g.add(lb);
+      break; }
+    case "tact4": {
+      const c=L2.reduce((a,v)=>a.add(v),V(0,0,0)).multiplyScalar(1/L2.length);
+      const b=new THREE.Mesh(new THREE.BoxGeometry(4.7,1.9,4.7),mat(0x1d1d1f)); b.position.set(c.x,1.25,c.z); g.add(b);
+      const plate=new THREE.Mesh(new THREE.BoxGeometry(4.75,0.12,4.75),mat(0xb8bcc2,{metalness:.7})); plate.position.set(c.x,2.25,c.z); g.add(plate);
+      const cap=new THREE.Mesh(new THREE.CylinderGeometry(1.5,1.5,1.3,28),mat(0x9aa0a6)); cap.position.set(c.x,2.9,c.z); g.add(cap);
+      L2.forEach(q=>{ const e=c.clone().lerp(q,0.88); poly(g,[V(q.x,0.05,q.z),V(q.x,0.4,q.z),V(e.x,0.4,e.z)],0.12,LEADMAT); }); break; }
+    case "header": {
+      const u=L2[1].clone().sub(L2[0]).setY(0).normalize(), m=L2[0].clone().add(L2[1]).multiplyScalar(0.5);
+      const b=new THREE.Mesh(new THREE.BoxGeometry(L2[0].distanceTo(L2[1])+1,0.9,1),mat(0x151515)); b.position.set(m.x,0.45,m.z); b.rotation.y=Math.atan2(-u.z,u.x); g.add(b);
+      L2.forEach(q=>g.add(rod(q,V(q.x,2.6,q.z),0.16,mat(0xd9b44a,{metalness:.8,roughness:.3})))); break; }
+    case "reed": if(!p.off){                      // Y213 glass reed lying on the board, magnet held above
+      const a=L2[0], b=L2[1], h=0.9, dir=b.clone().sub(a).setY(0).normalize(), mid=a.clone().add(b).multiplyScalar(0.5).setY(h);
+      const [e1,e2]=reedModel(g,mid,dir);
+      poly(g,[a,V(a.x,h,a.z),e1],0.05,LEADMAT); poly(g,[b,V(b.x,h,b.z),e2],0.05,LEADMAT);
+      const mg=new THREE.Group(), nP=new THREE.Mesh(new THREE.BoxGeometry(1.3,0.9,1.4),mat(0xc8342c)), sP=new THREE.Mesh(new THREE.BoxGeometry(1.3,0.9,1.4),mat(0x2f5fbf));
+      nP.position.x=-0.65; sP.position.x=0.65; mg.add(nP); mg.add(sP); mg.position.set(mid.x,4.6,mid.z); mg.rotation.y=Math.atan2(-dir.z,dir.x); g.add(mg);
+      const lbl=sprite("magnet / 磁鐵","#fff","rgba(150,30,30,.85)",0.5); lbl.position.set(mid.x,5.9,mid.z); g.add(lbl);
+      break; }
+    default: { // off-board: reed, button, buzzer
+      const [ox,oz]=p.off, y=-1.05; let ends;
+      if(p.kind==="button"){
+        const b=new THREE.Mesh(new THREE.BoxGeometry(4.7,1.4,4.7),mat(0x222222)); b.position.set(ox,y+0.7,oz); g.add(b);
+        const cap=new THREE.Mesh(new THREE.CylinderGeometry(1.4,1.4,1.2,24),mat(0x9aa0a6)); cap.position.set(ox,y+1.9,oz); g.add(cap);
+        ends=[V(ox-2.4,y+0.4,oz-2.4),V(ox+2.4,y+0.4,oz+2.4)];
+      }else if(p.kind==="reed"){
+        const [r1,r2]=reedModel(g,V(ox,y+0.5,oz),V(1,0,0));
+        const mg=new THREE.Group(), nP=new THREE.Mesh(new THREE.BoxGeometry(1.3,0.9,1.4),mat(0xc8342c)), sP=new THREE.Mesh(new THREE.BoxGeometry(1.3,0.9,1.4),mat(0x2f5fbf));
+        nP.position.x=-0.65; sP.position.x=0.65; mg.add(nP); mg.add(sP); mg.position.set(ox,y+0.5,oz+2.6); g.add(mg);
+        ends=[r1.clone().add(V(-0.6,0,0)),r2.clone().add(V(0.6,0,0))];
+        poly(g,[r1,ends[0]],0.05,LEADMAT); poly(g,[r2,ends[1]],0.05,LEADMAT);
+      }else if(p.kind==="battery"){   // 9 V battery lying flat, I-type snap on its terminal end, snap end facing the board
+        const [dx,dz]=p.dir||[1,0], bg=new THREE.Group(); bg.position.set(ox,y,oz); bg.rotation.y=Math.atan2(-dz,dx); g.add(bg);
+        const body=new THREE.Mesh(new THREE.BoxGeometry(17.6,6.9,10.4),mat(0x2a3550)); body.position.set(-1.8-8.8,3.45,0); bg.add(body);
+        const band=new THREE.Mesh(new THREE.BoxGeometry(6,6.95,10.45),mat(0xd8a630)); band.position.set(-1.8-14,3.45,0); bg.add(band);
+        const cap=new THREE.Mesh(new THREE.BoxGeometry(1.8,6.9,10.4),mat(0xa9adb2,{metalness:.7,roughness:.35})); cap.position.set(-1.8-17.6+0.9,3.45,0); bg.add(cap);
+        const snap=new THREE.Mesh(new THREE.BoxGeometry(1.6,5.2,8.6),mat(0x141414)); snap.position.set(-0.8,3.45,0); bg.add(snap);
+        // lead exits on the snap's outer face; order them so the red / black leads do not cross on the way to J1
+        const e=[V(0.1,2.4,-1.6),V(0.1,2.4,1.6)].map(v=>v.applyEuler(bg.rotation).add(bg.position));
+        ends=(e[0].distanceTo(L2[0])+e[1].distanceTo(L2[1])<=e[1].distanceTo(L2[0])+e[0].distanceTo(L2[1]))?e:[e[1],e[0]];
+      }else{
+        const bz=new THREE.Mesh(new THREE.CylinderGeometry(4.7,4.7,3.7,32),mat(0x151515)); bz.position.set(ox,y+1.85,oz+2); g.add(bz);
+        const hole=new THREE.Mesh(new THREE.CylinderGeometry(0.6,0.6,0.05,16),mat(0x000000)); hole.position.set(ox,y+3.72,oz+2); g.add(hole);
+        ends=[V(ox-1,y+0.4,oz-2.6),V(ox+1,y+0.4,oz-2.6)];
+      }
+      const cols=(p.kind==="buzzer"||p.kind==="battery")?[0xd93030,0x222222]:[0xeeeeee,0xeeeeee];
+      if(p.leadRoutes){ p.leads.forEach((l,i)=>{ const rt=p.leadRoutes[i], h=L2[i], y=0.5+0.1*i, m=mat(cols[i]);
+          const pts=[h,V(h.x,y,h.z)].concat(rt.slice(1).map(([x,z])=>V(x,y,z))).concat([V(ends[i].x,y,ends[i].z),ends[i]]);
+          poly(g,pts,0.15,m); }); break; }
+      p.leads.forEach((l,i)=>{ const a=ends[i], b=L2[i].clone(); if(p.onto) b.y=2.6;
+        const curve=new THREE.CatmullRomCurve3([a,a.clone().lerp(b,0.33).setY(Math.max(a.y,b.y)+1.5),a.clone().lerp(b,0.8).setY(b.y+1.2),b]);
+        g.add(new THREE.Mesh(new THREE.TubeGeometry(curve,40,0.15,8,false),mat(cols[i]))); });
+    }
+  }
+  if(L.kind==="perfboard"&&!p.onto&&!(p.kind==="wire"&&p.bridge)) p.leads.forEach(l=>{ if(l.elvis) return;
+    const b=new THREE.Mesh(new THREE.SphereGeometry(0.34,14,8),SOLDER); b.scale.y=0.45; b.position.set(l.w[0],UNDER-0.02,l.w[1]); g.add(b);
+    g.add(rod(V(l.w[0],-0.6,l.w[1]),V(l.w[0],-1.1,l.w[1]),0.07,LEADMAT)); });
+  g.traverse(o=>{ if(o.isMesh){ o.userData.pid=p.id; if(o.material&&!Array.isArray(o.material)&&o.material!==COPPER&&o.material!==SOLDER) o.material=o.material.clone(); }});
+  g.userData.pid=p.id; return g;
+}
+
+let groups={}, holeMap={}, zoneMeshes={}, bounds={cx:31,cz:9,size:66};
+function buildWorld(){
+  wireLayer=0;
+  scene.remove(world); world.traverse(o=>{ if(o.geometry) o.geometry.dispose(); }); world=new THREE.Group(); scene.add(world);
+  groups={}; holeMap={};
+  if(L.kind==="breadboard"){
+    L.boards.forEach(([letter,z0])=>{ const b=bbTexture(L.boards.length>1?letter:null); world.add(boardMesh(b.tex,b.BX0,b.BX1,b.BZ0+z0,b.BZ1+z0,1,0xe8e5da)); });
+    const zmax=L.boards[L.boards.length-1][1]+18.6; bounds={cx:30,cz:zmax/2+2,w:74,d:zmax+12,size:Math.max(70,zmax*1.55)};
+  }else{
+    const [c,r]=L.grid, b=pbTexture(c,r); world.add(boardMesh(b.tex,b.X0,b.X1,b.Z0,b.Z1,L.pbStyle==="green"?0.5:0.6,L.pbStyle==="green"?0x1a5c37:0xc9ad78,pbTexture(c,r,true).tex));
+    bounds={cx:c/2+1,cz:r/2+1,w:c+22,d:r+10,size:62};
+  }
+  const e=L.elvis, sp=e["SUPPLY+"], gd=e["GROUND"];
+  if(sp&&gd){
+  const hdr=new THREE.Mesh(new THREE.BoxGeometry(Math.abs(gd[0]-sp[0])+3,1.2,Math.abs(gd[1]-sp[1])+3),mat(0x2d2f33)); hdr.position.set((sp[0]+gd[0])/2,-0.4,(sp[1]+gd[1])/2); world.add(hdr);
+  const s1=sprite("SUPPLY+","#ffb36b"); s1.position.set(sp[0],1.6,sp[1]); world.add(s1);
+  const s2=sprite("GROUND","#cfd6d2"); s2.position.set(gd[0],1.6,gd[1]); world.add(s2);
+  if(e["+5V"]&&L.parts.some(p=>p.leads.some(l=>l.elvis==="+5V"))){ const f5=e["+5V"]; const h5=new THREE.Mesh(new THREE.BoxGeometry(3,1.2,2.4),mat(0x2d2f33)); h5.position.set(f5[0],-0.4,f5[1]); world.add(h5);
+    const s5=sprite("+5V","#ffe36b"); s5.position.set(f5[0],1.6,f5[1]); world.add(s5); }
+  const s3=sprite("ELVIS II+","#fff","rgba(20,24,22,.7)",0.8); if(Math.abs(gd[0]-sp[0])>Math.abs(gd[1]-sp[1])) s3.position.set((sp[0]+gd[0])/2,2.8,Math.max(sp[1],gd[1])+3.6); else s3.position.set(sp[0],2.8,Math.min(sp[1],gd[1])-2); world.add(s3); }
+  zoneMeshes={};
+  (L.kind==="breadboard"?(L.zones||[]):[]).forEach(zn=>{ const z0=L.boards.find(b=>b[0]===zn.board)[1];
+    const m=new THREE.Mesh(new THREE.PlaneGeometry(zn.c1-zn.c0+1,12.4),new THREE.MeshBasicMaterial({color:new THREE.Color(zn.color),transparent:true,opacity:0.14,depthWrite:false}));
+    m.rotation.x=-Math.PI/2; m.position.set((zn.c0+zn.c1)/2,0.02,z0+8.5); world.add(m);
+    const lab=sprite(tx(zn.name),"#fff",zn.color,0.8); lab.position.set((zn.c0+zn.c1)/2,0.4,z0-2.9); world.add(lab);   // above the board edge, never over parts
+    zoneMeshes[zn.id]={m,lab,zn}; });
+  computeArcs();
+  L.parts.forEach(p=>{ const g=build(p); groups[p.id]=g; world.add(g); });
+  L.holes.forEach(h=>holeMap[h[0]+","+h[1]]=h);
+}
+const box=new THREE.Box3();
+function centerOf(id){ box.setFromObject(groups[id]); return box.getCenter(new THREE.Vector3()); }
+
+/* ---------------- state ---------------- */
+function setEmissive(id,color,int){
+  groups[id].traverse(o=>{ if(o.isMesh&&o.material&&o.material.emissive&&!o.material.map&&o.material!==COPPER&&o.material!==SOLDER){
+    if(o.userData.e0===undefined){o.userData.e0=o.material.emissive.getHex();o.userData.i0=o.material.emissiveIntensity;}
+    if(color===null){o.material.emissive.setHex(o.userData.e0);o.material.emissiveIntensity=o.userData.i0;}
+    else{o.material.emissive.setHex(color);o.material.emissiveIntensity=int;} }});
+}
+const curStep=()=>L.steps[cur], curPart=()=>curStep().part||null;
+function curZone(){ for(let k=cur;k>=0;k--){ const s=L.steps[k]; if(s.zone!==undefined) return s.zone; } return null; }
+const zoneOf=id=>(L.zones||[]).find(z=>z.id===id);
+function zoneBadge(id){ const z=zoneOf(id); return z?`<span class="zbadge"><i style="background:${z.color}"></i>${tx(z.name)}</span>`:""; }
+function stepLabel(k){ const q=L.steps[k]; if(q.type!=="part") return tx(q.title); const p=partsById[q.part];
+  return p.link?t("listLink",p.link[0],p.link[1],p.net):p.kind==="wire"?t(p.bridge?"listBridge":"listWire",holeText(p.leads[0]),holeText(p.leads[1]))+(p.span?t("spanList",p.span):""):p.ref+" "+p.value; }
+function heroHTML(p){   // the one thing to read from across the bench: where it goes
+  const a=holeText(p.leads[0]), b=p.leads[1]?holeText(p.leads[1]):"";
+  if(p.kind==="wire"){ const hops=(p.copper||[]).reduce((n,c)=>n+Math.max(0,c.length-1),0);
+    const col=!p.bridge&&p.color&&WIRECOL[p.color]!==undefined?`<span class="wcol"><span class="sw" style="background:#${WIRECOL[p.color].toString(16).padStart(6,"0")}"></span><b>${t("wire_"+p.color)}</b></span>`:"";
+    const sub=p.bridge?(hops?`<span>${t("hopsL",hops)}</span>`:""):col+(p.span?`<span><b>${p.span}</b> ${t("holesL")} · ${(p.span*0.254).toFixed(1)} cm</span><span>${t("cutL",(p.span*0.254+1).toFixed(1))}</span>`:"");
+    return `<div class="hero"><div class="hero-k">${p.bridge?t("bridge"):t("jumper")}${p.net?" · "+p.net:""}</div><div class="hero-v">${a} <i>→</i> ${b}</div>${sub?`<div class="hero-s">${sub}</div>`:""}</div>`; }
+  const ls=p.kind==="ic"?[p.leads[0]]:p.leads.slice(0,8);
+  const tag=l=>p.kind==="ic"?t("pin1"):(l.label||l.pin);
+  return `<div class="hero"><div class="hero-v">${p.ref}<small>${p.value||""}</small></div><div class="holes">${ls.map(l=>`<span><em>${tag(l)}</em>${holeText(l)}</span>`).join("")}</div></div>`; }
+function scopeSVG(sc){
+  const W=360,H=230,gx=W/10,gy=H/8, two=sc.traces.length>1, gnd={0:two?4.5:1,1:0.6}, col={0:"#f2c84b",1:"#3fd0e6"};
+  let g=""; for(let i=0;i<=10;i++) g+=`<line x1="${i*gx}" y1="0" x2="${i*gx}" y2="${H}" stroke="${i===5?"#3c5a4c":"#22332b"}" stroke-width="1"/>`;
+  for(let j=0;j<=8;j++) g+=`<line x1="0" y1="${j*gy}" x2="${W}" y2="${j*gy}" stroke="${j===4?"#3c5a4c":"#22332b"}" stroke-width="1"/>`;
+  sc.traces.forEach(tr=>{ const b=gnd[tr.ch]; const pts=tr.pts.map(([tt,v])=>`${(tt*gx).toFixed(1)},${(H-(b+v/sc.vdiv)*gy).toFixed(1)}`).join(" ");
+    g+=`<polyline points="${pts}" fill="none" stroke="${col[tr.ch]}" stroke-width="2.2" stroke-linejoin="round"/>`;
+    g+=`<text x="4" y="${H-b*gy-4}" fill="${col[tr.ch]}" font-size="11" font-family="monospace">CH${tr.ch} 0V▸</text>`; });
+  const cap=`<span style="color:#b88a10">CH0: ${sc.ch0}</span>${sc.ch1?`<span style="color:#1d8fa3">CH1: ${sc.ch1}</span>`:""}<span>${sc.vdiv} V/div</span><span>${sc.tdiv}</span><span>${t("trig")}: ${sc.trig}</span>`;
+  return `<div class="scope"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${t("scopeH")}">${g}</svg><div class="cap">${cap}</div><div class="note">${tx(sc.note)}</div></div>`;
+}
+const tutActive=()=>tut.on&&!!curPart();
+const tutLeads=p=>p.kind==="ic"?[p.leads[0]]:p.kind==="tact4"?p.leads.filter(l=>l.pin==="1"||l.pin==="2"):p.leads;
+let autoZoom=true; try{ autoZoom=localStorage.getItem("elvisZoom")!=="0"; }catch(e){}
+let focusMode=false; try{ focusMode=localStorage.getItem("elvisFocus")==="1"; }catch(e){}
+function ghost(id,on){
+  groups[id].traverse(o=>{ if(!o.isMesh||!o.material) return;
+    (Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{ if(m===COPPER||m===SOLDER) return;
+      if(m.userData.op===undefined){ m.userData.op=m.opacity; m.userData.tr=m.transparent; m.userData.dw=m.depthWrite; }
+      const want=on?Math.min(m.userData.op,0.22):m.userData.op; if(m.opacity===want&&m.transparent===(on||m.userData.tr)) return;
+      if(on){ m.transparent=true; m.opacity=want; m.depthWrite=false; } else { m.transparent=m.userData.tr; m.opacity=m.userData.op; m.depthWrite=m.userData.dw; } m.needsUpdate=true; }); });
+}
+function refreshScene(){
+  const n=curStep().n, hideCur=tutActive()&&!tut.done;
+  for(const p of L.parts){ groups[p.id].visible=(showAll||partStep[p.id]<=n); setEmissive(p.id,null);
+    ghost(p.id, (hideCur&&p.id===curPart()) || (focusMode&&partStep[p.id]<n&&p.id!==selected)); }
+  $("tutBanner").hidden=!tutActive()||tut.done;
+  renderRail(); schSync();
+  if(selected) setEmissive(selected,0x3a7bd5,0.45);
+  const cz=curZone(); Object.entries(zoneMeshes).forEach(([id,o])=>{ o.m.material.opacity=id===cz?0.36:(cz?0.08:0.14); });
+  drawMarks();
+}
+// Which face of the perfboard the camera sees. From underneath, marks and labels sit on the solder side, where the
+// pads are; drawn on the component side they would show through the board one hole off at an angle (parallax).
+let sideUnder=false;
+const underSide=()=>!!L&&L.kind==="perfboard"&&camera.position.y< -0.25;
+const LY=h=>sideUnder?UNDER-(h-1.6):h;                        // label height: above the parts, or below the solder side
+function ring(v,col){ const r=new THREE.Mesh(new THREE.RingGeometry(0.32,0.5,24),new THREE.MeshBasicMaterial({color:col,side:THREE.DoubleSide,depthTest:false}));
+  r.rotation.x=-Math.PI/2; r.position.set(v.x,sideUnder?UNDER-0.1:0.06,v.z); r.renderOrder=998; return r; }
+function drawMarks(){
+  marks.clear(); sideUnder=underSide();
+  const ids=new Set([selected].filter(Boolean)); if(curPart()&&!(tutActive()&&!tut.done)) ids.add(curPart());
+  if(tutActive()&&!tut.done){ const T=tutLeads(partsById[curPart()]);
+    T.forEach((l,i)=>{ if(i>=tut.idx) return; const v=holeV(l); marks.add(ring(v,0x25b36a));
+      const sp=sprite("✓ "+holeText(l),"#c8ffd9","rgba(20,60,36,.9)",0.7); sp.position.set(v.x,LY(3),v.z); marks.add(sp); });
+    const l=T[tut.idx]; if(l&&tut.hint){ const v=holeV(l); marks.add(ring(v,0xffd400));
+      const sp=sprite("? "+holeText(l),"#fff3a0","rgba(70,56,0,.92)",0.8); sp.position.set(v.x,LY(3.8),v.z); marks.add(sp); } }
+  ids.forEach(id=>{ const p=partsById[id];
+    p.leads.forEach(l=>{ const v=holeV(l), lab=l.label||"", pos=["A","+"].includes(lab), neg=["K","−"].includes(lab);
+      marks.add(ring(v,pos?0xd93030:neg?0x2a5fd6:0xa4561f));
+      if(p.kind!=="wire"&&(p.kind!=="ic"||l.pin==="1")){
+        const txt=((p.kind==="ic"?"pin 1 ":"")+(lab&&p.kind!=="ic"?(pos?lab+" (+) ":neg?lab+" (−) ":lab+" "):"")+holeText(l)).trim();
+        const s=sprite(txt,pos?"#ffb0b0":neg?"#b3cbff":"#fff","rgba(20,24,22,.85)",0.7);
+        s.position.set(v.x,sideUnder?UNDER-1.8-(l.pin%2?0:0.9):(["ecap","led","pot","header"].includes(p.kind)?6.6:3.4)+(l.pin%2?0:0.9),v.z); marks.add(s);
+      }
+    });
+    (p.copper||[]).flat().forEach(([x,z])=>marks.add(ring(V(x,0,z),0xd27a3a)));
+  });
+  const s=curStep();
+  if(s.type==="check"){ const at=new Map();      // one mark per hole; a hole used by both leads gets both rings and one label
+    const add=(ref,c)=>{ if(!ref) return; const l=probeHole(ref); if(!l) return; const k=l.node||ref; if(!at.has(k)) at.set(k,{l,c:new Set()}); at.get(k).c.add(c); };
+    s.probes.forEach(pr=>{ add(pr.probe,"r"); add(pr.black,"k"); });
+    (s.scopes||[]).forEach(sc=>[0,1].forEach(c=>{ add(sc["ch"+c+"p"],"c"+c); add(sc["ch"+c+"g"],"g"); }));
+    const placed=[];    // stack labels of neighbouring holes so they never overlap
+    const RC={r:0xe03131,k:0x111111,g:0x111111,c0:0xe0ac1c,c1:0x1aa9c8}, BG={r:"rgba(196,32,32,.94)",k:"rgba(18,18,18,.94)",g:"rgba(18,18,18,.94)",c0:"rgba(150,104,0,.95)",c1:"rgba(0,104,130,.95)"};
+    const NM=c=>c==="r"?t("redLead"):c==="k"?t("blackLead"):c==="g"?t("gndClip"):"CH"+c[1];
+    at.forEach(({l,c})=>{ const v=holeV(l), R=[...c].filter((x,i,a)=>!(x==="g"&&a.includes("k")));
+      let h=3.2; while(placed.some(p=>Math.abs(p.x-v.x)<5.5&&Math.abs(p.z-v.z)<1.6&&Math.abs(p.h-h)<1)) h+=1.15; placed.push({x:v.x,z:v.z,h});
+      R.forEach((x,i)=>{ const r=ring(v,RC[x]); r.scale.setScalar(1+0.45*i); marks.add(r); });
+      const sp=sprite(R.map(NM).join("／")+" "+holeText(l),"#ffffff",R.length>1?"rgba(70,70,70,.95)":BG[R[0]],0.7);
+      sp.position.set(v.x,LY(h),v.z); marks.add(sp); }); }
+}
+let tween=null, autoFit=null, fitBox=null; function focusOn(v){ autoFit=null; tween={from:controls.target.clone(),to:v,t:0}; }
+function zoomTo(p,f){ const off=camera.position.clone().sub(controls.target).multiplyScalar(f); if(off.length()<controls.minDistance) off.setLength(controls.minDistance);
+  tween={from:controls.target.clone(),to:p.clone(),cfrom:camera.position.clone(),cto:p.clone().add(off),t:0}; }
+
+/* ---------------- panels ---------------- */
+function stageOf(i){ for(let k=i;k>=0;k--) if(L.steps[k].type==="stage") return L.steps[k]; return null; }
+/* where the two meter leads go: 'probe' = red lead (scope tip), 'black' = black lead (scope ground clip) */
+function probeRefText(ref){ const [rf,pn]=ref.split("."), p=partsById[rf], l=p&&p.leads.find(x=>x.pin===pn);
+  const lab=l&&l.label&&p.kind!=="ic"&&!/^\d+$/.test(l.label)?l.label:null;
+  return lab?`${rf} ${lab}`:t("refPin",rf,pn); }
+function holeSpan(l){ const h=holeText(l); return `<span class="${h.length>8?"holel":"hole"}">${h}</span>`; }
+function leadCell(r){ const a=probeHole(r.probe), b=r.black?probeHole(r.black):null;
+  if(!a) return `<span class="mute">${r.mode==="ma"?t("seeHow"):"—"}</span>`;
+  const one=(l,ref,c)=>`<div class="pl"><span class="dot ${c}" title="${c==="r"?t("redLead"):t("blackLead")}"></span><span>${holeSpan(l)} <small>${probeRefText(ref)}</small></span></div>`;
+  return one(a,r.probe,"r")+(b?one(b,r.black,"k"):""); }
+function scopeLeads(sc){ const rows=[0,1].filter(c=>sc["ch"+c+"p"]&&probeHole(sc["ch"+c+"p"])); if(!rows.length) return "";
+  const one=(ref,c,lab)=>{ const l=probeHole(ref); return `<div class="pl"><span class="dot ${c}"></span><span>${lab}：${holeSpan(l)} <small>${probeRefText(ref)}</small></span></div>`; };
+  return `<div class="scl">${rows.map(c=>`<b>CH${c}</b><div>${one(sc["ch"+c+"p"],"c"+c,t("tipLbl"))}${sc["ch"+c+"g"]?one(sc["ch"+c+"g"],"k",t("gndClip")):""}</div>`).join("")}</div>`; }
+function meterHTML(s){ const M=[...new Set(s.probes.map(r=>r.mode).filter(Boolean))]; if(!M.length) return "";
+  const note=L.kind==="perfboard"?(M.some(m=>m!=="ma")?t("meterPb"):""):t("meterBb");
+  return `<div class="meter"><h3>${t("meterH")}</h3><ul>${M.map(m=>`<li>${t("meter_"+m)}</li>`).join("")}</ul>${note?`<p class="small">${note}</p>`:""}</div>`; }
+function renderStep(){
+  const s=curStep(), st=stageOf(cur), N=L.steps.length; let body="";
+  if(s.type==="stage") body=`<div class="tags">${s.zone?zoneBadge(s.zone):`<span class="badge">${t("section")}</span>`}</div><h2>${tx(s.title)}</h2><p>${tx(s.text)}</p>${s.io?`<div class="io">${s.io.in.map(x=>`<span class="chip">${t("inputs")}: ${x}</span>`).join("")}${s.io.out.map(x=>`<span class="chip p">${t("outputs")}: ${x}</span>`).join("")}</div>`:""}`;
+  else if(s.type==="check") body=`<div class="tags">${s.zone?zoneBadge(s.zone):""}<span class="badge check">${t("checkpoint")}</span></div><h2>${tx(s.title)}</h2><p>${tx(s.text)}</p>${meterHTML(s)}
+    <table><tr><th>${t("where")}</th><th>${t("expect")}</th><th>${t("at")}</th></tr>${s.probes.map(r=>
+      `<tr><td>${tx(r.where)}</td><td><b>${tx(r.expect)}</b></td><td class="leads">${leadCell(r)}</td></tr>`).join("")}</table>
+    ${(s.scopes||[]).length?`<h3>${t("scopeH")}</h3>`+s.scopes.map(sc=>scopeSVG(sc)+scopeLeads(sc)).join(""):""}${(s.fixes||[]).length?`<h3>${t("fixH")}</h3><ul class="fixes">${s.fixes.map(f=>`<li>${tx(f)}</li>`).join("")}</ul>`:""}
+    <p class="mute small">${t("powerOff")}</p>${tut.on?`<p class="small"><b>${t("tutCheck")}</b></p>`:""}`;
+  else if(tutActive()){ const p=partsById[s.part], T=tutLeads(p), ST=I18N[LANG].status;
+    body=`<span class="badge pol">${t("tutBadge")}</span><h2>${partTitle(p)}</h2><p>${p.kind==="wire"?wireText(p):tx(p.role)}</p>${polarityHTML(p)}
+      <p class="small"><b>${p.kind==="ic"?t("tutIc"):p.kind==="wire"?t("tutWireHow"):t("tutHow")}</b></p>
+      <table>${T.map((l,i)=>{ const st=tut.done||i<tut.idx?"done":i===tut.idx?"now":"todo";
+        return `<tr class="${st==="now"?"tutnow":""}"><td style="width:1.6em">${ST[st]}</td><td>${p.kind==="ic"?leadChip(p,l):(p.kind==="wire"?leadChip(p,l):leadChip(p,l))}</td><td class="hole">${holeText(l)}</td></tr>`;}).join("")}</table>
+      <p class="tutmsg small ${tut.ok?"ok":"bad"}" role="status">${tut.msgF?tut.msgF():""}</p>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${tut.done?"":`<button type="button" id="tutHint">${t("hint")}</button>`}<span class="count">${t("mistakes",tut.mistakes)}</span></div>`; }
+  else { const p=partsById[s.part];
+    body=`<div class="tags">${p.zone?zoneBadge(p.zone):""}${p.link?`<span class="badge">${t("zoneLink")}</span>`:""}${POLAR.has(p.kind)?`<span class="badge pol">${t("orient")}</span>`:""}</div>
+      ${heroHTML(p)}${p.kind==="wire"&&!(p.text||p.bridge||(p.copper&&p.copper.length))?"":`<p>${p.kind==="wire"?wireText(p):tx(p.role)}</p>`}${polarityHTML(p)}${p.kind==="wire"&&!p.bridge?"":leadTable(p)}`; }
+  const nxt=[]; for(let k=cur+1;k<N&&nxt.length<3;k++) nxt.push(k);
+  const label=stepLabel;
+  const zc=k=>{ const q=L.steps[k], z=q.zone||(q.part&&partsById[q.part].zone); const zz=z?zoneOf(z):null; return zz?zz.color:"var(--line)"; };
+  const up=nxt.length&&!tutActive()?`<div class="upnext"><h3>${t("upNext")}</h3><ol>${nxt.map(k=>`<li data-i="${k}"><span class="n">${L.steps[k].n}</span><span class="zd" style="background:${zc(k)}"></span><span>${label(k)}</span></li>`).join("")}</ol></div>`:"";
+  const rd=`<div class="readout"><div class="rd-n" aria-label="${t("stepOf",s.n,N)}">${String(s.n).padStart(3,"0")}<small>/ ${N}</small></div><div class="rd-s">${t("stageL")}<b>${st?tx(st.title):""}</b></div></div>`;
+  $("stepBody").innerHTML=rd+body+up;
+  $("stepBody").querySelectorAll(".upnext li").forEach(li=>li.onclick=()=>go(+li.dataset.i));
+  if(renderStep.lastCur!==cur){ $("stepCard").scrollTop=0; renderStep.lastCur=cur; }      // each new step starts at the top of its text
+  const kl=k=>t(k).replace(/[←→]/g,"").trim();
+  $("prev").innerHTML=`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>${kl("back")}</span>`;
+  $("next").innerHTML=`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg><span>${kl("next")}</span>`;
+  $("prev").disabled=cur===0; $("next").disabled=cur===N-1; $("dial").style.setProperty("--seg",Math.max(1,N-1));
+  const sl=$("slider"); sl.max=N-1; if(!sliding) sl.value=cur;
+  if($("tutHint")) $("tutHint").onclick=()=>{ tut.hint=true; tut.ok=true; tut.msgF=()=>t("hinted"); drawMarks(); renderStep(); };
+  document.querySelectorAll("#stepList li").forEach(li=>{ const i=+li.dataset.i; li.classList.toggle("cur",i===cur); li.classList.toggle("done",i<cur); });
+}
+function renderPart(){
+  const el=$("partCard");
+  el.hidden=!selected;                 // wide screens: give the step text the room until a part is selected
+  if(!selected){ el.innerHTML=`<h2>${t("clickH")}</h2><p class="mute">${t("clickP")}</p>`; return; }
+  const p=partsById[selected];
+  el.innerHTML=`<div class="count">${t("selected",partStep[p.id])}</div><h2>${partTitle(p)}</h2>
+    <p>${p.kind==="wire"?wireText(p):tx(p.role)}</p>${polarityHTML(p)}${leadTable(p)}
+    <div style="margin-top:10px;display:flex;gap:8px"><button type="button" id="gostep">${t("goStep")}</button><button type="button" id="desel">${t("clear")}</button></div>`;
+  $("gostep").onclick=()=>go(L.steps.findIndex(s=>s.part===p.id));
+  $("desel").onclick=()=>{selected=null;refreshScene();renderPart();};
+}
+let sliding=false, slideTo=null, slideRaf=0;
+function go(i,fromSlider){
+  const n=Math.max(0,Math.min(L.steps.length-1,i));
+  if(n===cur&&fromSlider) return;
+  cur=n;
+  Object.assign(tut,{idx:0,placed:[],wrong:0,hint:false,done:false,msgF:null,ok:true});
+  try{localStorage.setItem("elvisStep-"+L.key,cur);}catch(e){}
+  refreshScene(); renderStep();
+  const id=curPart(); if(id&&!fromSlider) focusPart(id);   // while dragging the camera stays still
+}
+// step slider: one persistent element, updates throttled to the frame rate, camera re-centres on release
+(function(){ const sl=$("slider");
+  $("prev").onclick=()=>go(cur-1); $("next").onclick=()=>go(cur+1);
+  const startSlide=()=>{ sliding=true; };
+  const endSlide=()=>{ if(!sliding) return; sliding=false; const id=curPart(); if(id) focusPart(id); };
+  sl.addEventListener("pointerdown",startSlide); sl.addEventListener("touchstart",startSlide,{passive:true});
+  sl.addEventListener("input",()=>{ slideTo=+sl.value; if(!slideRaf) slideRaf=requestAnimationFrame(()=>{ slideRaf=0; go(slideTo,true); }); });
+  sl.addEventListener("change",endSlide); sl.addEventListener("pointerup",endSlide); sl.addEventListener("touchend",endSlide);
+  sl.addEventListener("keyup",()=>{ const id=curPart(); if(id) focusPart(id); });
+})();
+function buildList(){
+  $("stepList").innerHTML=L.steps.map((s,i)=>{
+    const cls=s.type==="stage"?"stage":s.type==="check"?"chk":""; let txt=tx(s.title);
+    if(s.type==="part"){ const p=partsById[s.part];
+      txt=p.link?t("listLink",p.link[0],p.link[1],p.net):p.kind==="wire"?t(p.bridge?"listBridge":"listWire",holeText(p.leads[0]),holeText(p.leads[1]))+(p.span?t("spanList",p.span):""):p.ref+" "+p.value; }
+    const z=s.type==="stage"&&s.zone?zoneOf(s.zone):null;
+    return `<li class="${cls}" data-i="${i}" tabindex="0"><span class="n">${s.n}</span>${z?`<span class="zdot" style="background:${z.color}"></span>`:""}<span class="t">${txt}</span></li>`; }).join("");
+  document.querySelectorAll("#stepList li").forEach(li=>{ li.onclick=()=>go(+li.dataset.i); li.onkeydown=e=>{if(e.key==="Enter")go(+li.dataset.i);}; });
+}
+function renderVerify(){
+  const v=L.verify;
+  $("verifyCard").innerHTML=`<h2>${t("check")}</h2>
+  <p>${v.ok?`<span class="ok">${t("ok")}</span>`:`<span class="bad">${t("bad")}</span>`}</p>
+  <p class="mute small">${t("vdetail",v.pins,v.nets,v.parts,v.wires)}</p>
+  ${v.errors.length?`<ul class="notes">${v.errors.map(e=>`<li>${e}</li>`).join("")}</ul>`:""}
+  <h3>${t("allLayouts")}</h3><table class="vtable">${DATA.layouts.map(x=>`<tr><td>${tx(x.name)}</td><td>${x.verify.ok?'<span class="ok">✓</span>':'<span class="bad">✗</span>'}</td><td class="mute small">${x.verify.pins} ${t("pins")} · ${x.steps.length} ${t("steps")}</td></tr>`).join("")}</table>
+  <h3>${t("review")}</h3><ul class="notes">${I18N[LANG].notes.map(n=>`<li>${n}</li>`).join("")}</ul>`;
+}
+function renderChrome(){
+  document.documentElement.lang=LANG==="zh"?"zh-Hant":"en";
+  for(const k of ["eyebrow","h1","intro"]) $(k).textContent=t(k);
+  $("howtoSum").textContent=t("howto"); $("keys").innerHTML=I18N[LANG].keys.map(k=>`<li>${k}</li>`).join("");
+  $("find").placeholder=t("find"); $("btnFocus").textContent=t("focus"); $("btnFocus").setAttribute("aria-pressed",focusMode);
+  $("allStepsH").textContent=t("allSteps");
+  $("btnAll").textContent=t("showAll"); $("btnTop").textContent=t("top"); $("btn3d").textContent=t("v3d"); $("btnFlip").textContent=t("flip");
+  for(const [id,k] of [["zIn","zin"],["zOut","zout"],["zFit","fit"],["zPan","pan"],["zFull","full"],["zNorth","north"]]){ $(id).title=t(k); $(id).setAttribute("aria-label",t(k)); }
+  $("btnSch").textContent=t("sch"); $("btnSch").setAttribute("aria-selected",schOn); $("tab3d").setAttribute("aria-selected",!schOn);
+  $("btnTut").textContent=t("tut"); $("btnTut").setAttribute("aria-pressed",tut.on); $("tutBanner").textContent=t("tutBanner");
+  $("legend").innerHTML=`<span style="color:var(--pos)">${t("pos")}</span><span style="color:var(--neg)">${t("neg")}</span><span>${t("glow")}</span>`+
+    (L.kind==="perfboard"?`<span style="color:var(--accent)">${t("copper")}</span>`:"")+`<span><i class="dot r"></i> ${t("redLead")} <i class="dot k"></i> ${t("blackLead")}</span>`;
+  $("layoutSeg").setAttribute("aria-label",t("layout"));
+  $("layoutSeg").innerHTML=DATA.layouts.map((x,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===LI}">${tx(x.name).split(" · ").map((w,k)=>k?`<span class="sub">${w}</span>`:w).join("")}</button>`).join("");
+  $("layoutSeg").querySelectorAll("button").forEach(b=>b.onclick=()=>setLayout(+b.dataset.i)); $("layoutSeg").hidden=!SHOW_BB;
+  { const d=$("layoutDesc"), full=tx(L.desc); d.innerHTML=`<span class="dtxt"></span><button type="button" class="dmore"></button>`;
+    d.querySelector(".dtxt").textContent=full; const b=d.querySelector(".dmore");
+    const sync=()=>{ const o=d.classList.contains("open"); b.textContent=o?t("less"):t("more"); b.hidden=!o&&d.querySelector(".dtxt").scrollWidth<=d.querySelector(".dtxt").clientWidth+1; };
+    b.onclick=()=>{ d.classList.toggle("open"); sync(); }; requestAnimationFrame(sync); }
+  $("btnIndexL").textContent=t("index"); $("btnIndex").title=t("indexH"); $("drawerH").textContent=t("indexH");
+  $("btnTheme").title=t("theme"); $("btnTheme").setAttribute("aria-label",t("theme")); $("drawerX").setAttribute("aria-label",t("close"));
+  $("btnZoom").textContent=t("autoZoom"); $("btnZoom").setAttribute("aria-pressed",autoZoom);
+  $("lang-en").setAttribute("aria-pressed",LANG==="en"); $("lang-zh").setAttribute("aria-pressed",LANG==="zh");
+}
+function railFade(){ const r=$("rail"); r.classList.toggle("more-l",r.scrollLeft>4); r.classList.toggle("more-r",r.scrollLeft+r.clientWidth<r.scrollWidth-4); }
+$("rail").addEventListener("scroll",railFade,{passive:true}); addEventListener("resize",railFade);
+function vtoolsFade(){ const v=document.querySelector(".vtools"); if(!v) return; v.classList.toggle("more-r",v.scrollWidth>v.clientWidth+2&&v.scrollLeft+v.clientWidth<v.scrollWidth-2); }
+document.querySelector(".vtools").addEventListener("scroll",vtoolsFade,{passive:true}); addEventListener("resize",vtoolsFade);
+function renderRail(){ requestAnimationFrame(vtoolsFade); requestAnimationFrame(railFade); setTimeout(railFade,600);
+  const rail=$("rail"); if(!L) return;
+  const stages=L.steps.map((s,i)=>[s,i]).filter(([s])=>s.type==="stage");
+  let curStage=0; stages.forEach(([s,i],k)=>{ if(i<=cur) curStage=k; });
+  if(rail.dataset.key!==L.key+LANG){
+    rail.dataset.key=L.key+LANG;
+    rail.innerHTML=stages.map(([s,i],k)=>{ const z=s.zone?zoneOf(s.zone):null, end=k+1<stages.length?stages[k+1][1]:L.steps.length, ti=tx(s.title), cut=ti.indexOf(" · ");
+      return `<button type="button" tabindex="-1" data-i="${i}" data-k="${k}" style="flex-grow:${end-i}" title="${ti}"><span class="dot" style="${z?`background:${z.color}`:""}"></span><span class="sc">${cut>0?ti.slice(0,cut):ti}</span>${cut>0?`<span class="full"> · ${ti.slice(cut+3)}</span>`:""}</button>`; }).join("");
+    rail.querySelectorAll("button").forEach(b=>b.onclick=()=>go(+b.dataset.i));
+  }
+  rail.querySelectorAll("button").forEach(b=>{ const k=+b.dataset.k; b.classList.toggle("done",k<curStage);
+    if(k===curStage){ if(b.getAttribute("aria-current")!=="step"){ b.setAttribute("aria-current","step");
+        rail.scrollTo({left:Math.max(0,b.offsetLeft-rail.offsetLeft-(rail.clientWidth-b.offsetWidth)/2),behavior:"smooth"}); } } else b.removeAttribute("aria-current"); });
+  $("progBar").style.width=(100*cur/Math.max(1,L.steps.length-1)).toFixed(1)+"%";
+}
+function applyFind(jump){
+  const q=$("find").value.trim().toLowerCase(); let first=null;
+  document.querySelectorAll("#stepList li").forEach(li=>{
+    if(!q){ li.hidden=false; return; }
+    const s=L.steps[+li.dataset.i]; let hay=li.textContent.toLowerCase();
+    if(s.part){ const p=partsById[s.part]; hay+=" "+(p.ref+" "+p.value+" "+(p.net||"")+" "+p.leads.map(l=>(l.net||"")+" "+holeText(l)).join(" ")).toLowerCase(); }
+    const hit=hay.includes(q); li.hidden=!hit; if(hit&&first===null&&s.part) first=+li.dataset.i; });
+  if(jump&&first!==null){ go(first); setDrawer(false); }
+}
+$("find").addEventListener("input",()=>applyFind(false));
+$("find").addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); applyFind(true); } if(e.key==="Escape"){ e.target.value=""; applyFind(false); } });
+function renderAll(){ renderChrome(); buildList(); applyFind(false); renderVerify(); renderPart(); renderStep(); drawMarks(); renderRail(); }
+function setLang(l){ LANG=l; try{localStorage.setItem("elvisLang",l);}catch(e){} renderAll(); }
+function setLayout(i){
+  LI=i; L=DATA.layouts[i]; try{localStorage.setItem("elvisLayout",i);}catch(e){}
+  partsById=Object.fromEntries(L.parts.map(p=>[p.id,p])); partStep={}; L.steps.forEach(s=>{ if(s.part) partStep[s.part]=s.n; });
+  selected=null; cur=0; try{ const s=+localStorage.getItem("elvisStep-"+L.key); if(s>=0&&s<L.steps.length) cur=s; }catch(e){}
+  const pb=L.kind==="perfboard"; table.visible=!pb; controls.maxPolarAngle=pb?Math.PI:Math.PI*0.49; $("btnFlip").hidden=!pb;
+  buildWorld(); view(false,true); renderAll(); go(cur); if(!curPart()) view(false,true);   // second fit: now only the parts of this step are visible if(typeof fitBench==="function") fitBench(true);
+}
+$("lang-en").onclick=()=>setLang("en"); $("lang-zh").onclick=()=>setLang("zh");
+
+/* ---------------- interaction ---------------- */
+const ray=new THREE.Raycaster(), mouse=new THREE.Vector2(); let down=null;
+function setMouse(e){ const r=renderer.domElement.getBoundingClientRect(); mouse.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1); return r; }
+renderer.domElement.addEventListener("pointerdown",e=>{down=[e.clientX,e.clientY]; autoFit=null;});
+renderer.domElement.addEventListener("pointerup",e=>{
+  if(G.multi) return;
+  if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>(e.pointerType==="mouse"?5:12)) return;
+  const now=performance.now();
+  if(lastTap&&now-lastTap.t<330&&Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<30){ lastTap=null; zoomAt(e); return; }
+  lastTap={t:now,x:e.clientX,y:e.clientY};
+  if(tutActive()&&!tut.done){ tutClick(e); return; }
+  setMouse(e); ray.setFromCamera(mouse,camera);
+  const objs=[]; Object.values(groups).forEach(g=>{ if(g.visible) g.traverse(o=>{ if(o.isMesh) objs.push(o); }); });
+  const hit=ray.intersectObjects(objs,false)[0]; selected=hit?hit.object.userData.pid:null; schNet=null; refreshScene(); renderPart();
+  if(!hit&&e.pointerType!=="mouse") showTip(e,2600);
+  if(selected&&innerWidth<980) $("partCard").scrollIntoView({behavior:"smooth",block:"nearest"});
+});
+const tip=$("tip"), plane=new THREE.Plane(UP,0);
+function pickAt(e){
+  setMouse(e); ray.setFromCamera(mouse,camera); const pt=new THREE.Vector3(); if(!ray.ray.intersectPlane(plane,pt)) return null;
+  for(const [k,v] of Object.entries(L.elvis)) if(Math.hypot(pt.x-v[0],pt.z-v[1])<1.6) return {elvis:k,label:"ELVIS "+k};
+  const x=Math.round(pt.x), z=Math.round(pt.z), h=holeMap[x+","+z];
+  if(!h||Math.hypot(pt.x-x,pt.z-z)>0.5) return null; return {key:x+","+z,h,label:holeLabel(h)};
+}
+function occupant(key){ const n=curStep().n;
+  for(const p of L.parts){ if(partStep[p.id]>=n||p.onto||(p.kind==="wire"&&p.bridge)) continue; if(p.leads.some(l=>l.key===key)) return p; } return null; }
+function tutClick(e){
+  const p=partsById[curPart()], T=tutLeads(p), l=T[tut.idx]; if(!l) return;
+  const hit=pickAt(e); if(!hit) return;
+  const want=holeText(l), isBridge=p.kind==="wire"&&p.bridge; let ok=false, same=false;
+  if(l.elvis) ok=hit.elvis===l.elvis;
+  else if(hit.key){
+    if(hit.key===l.key) ok=true;
+    else if(L.kind==="breadboard"&&hit.h[2]===l.node&&!occupant(hit.key)) ok=same=true;
+  }
+  if(ok){
+    tut.ok=true; tut.msgF=()=>t(same?"same":"ok1",hit.h?holeLabel(hit.h):hit.label); tut.idx++; tut.wrong=0; tut.hint=false;
+    if(tut.idx>=T.length){ tut.done=true; tut.msgF=()=>t("placed"); const step=cur; refreshScene(); renderStep();
+      setTimeout(()=>{ if(cur===step&&tut.on) go(cur+1); },1800); return; }
+  }else{
+    tut.ok=false; tut.mistakes++; tut.wrong++;
+    const o=hit.key&&!isBridge?occupant(hit.key):null, net=hit.h?L.nodeNet[hit.h[2]]:null;
+    const lab=()=>hit.h?holeLabel(hit.h):hit.label;
+    tut.msgF=()=>o?t("occupied",lab(),o.kind==="wire"?t("wireW"):o.ref):(net?t("wrongNet",lab(),net,holeText(l)):t("wrong",lab(),holeText(l)));
+    if(tut.wrong>=2) tut.hint=true;
+  }
+  drawMarks(); renderStep();
+}
+$("btnTut").onclick=()=>{ tut.on=!tut.on; try{localStorage.setItem("elvisTut",tut.on?"1":"0");}catch(e){} tut.mistakes=0; renderChrome(); go(cur); };
+function holeLabel(h){ const m=h[2].match(/^([AB])\.(TP|TN|BP|BN)$/);
+  if(!m) return h[3]; const multi=L.boards&&L.boards.length>1;
+  return (multi?(LANG==="zh"?m[1]+" 板 ":m[1]+" "):"")+I18N[LANG].rail[m[2]]+" · "+t("col",h[0]); }
+let lastTap=null, tipTimer=null;
+function showTip(e,ms){
+  const r=setMouse(e); ray.setFromCamera(mouse,camera); const pt=new THREE.Vector3();
+  if(!ray.ray.intersectPlane(plane,pt)){tip.hidden=true;return;}
+  const x=Math.round(pt.x), z=Math.round(pt.z), h=holeMap[x+","+z];
+  if(!h||Math.hypot(pt.x-x,pt.z-z)>(e.pointerType==="mouse"?0.45:0.7)){tip.hidden=true;return;}
+  const net=L.nodeNet[h[2]]; let who=null;
+  for(const p of L.parts){ if(p.leads.some(l=>l.key===x+","+z)){ who=p; break; } }
+  tip.textContent=holeLabel(h)+(net?"  ·  "+net:"  ·  "+t("unused"))+(who?"  ·  "+(who.kind==="wire"?(who.bridge?t("bridge"):t("wireW")):who.ref):"");
+  const left=Math.min(e.clientX-r.left,r.width-240); tip.style.left=Math.max(0,left)+"px"; tip.style.top=(e.clientY-r.top)+"px"; tip.hidden=false;
+  clearTimeout(tipTimer); if(ms) tipTimer=setTimeout(()=>tip.hidden=true,ms);
+}
+function zoomAt(e){
+  setMouse(e); ray.setFromCamera(mouse,camera);
+  const objs=[]; world.traverse(o=>{ if(o.isMesh&&o.visible) objs.push(o); });
+  const hit=ray.intersectObjects(objs,true)[0]; let p=hit?hit.point:null;
+  if(!p){ const q=new THREE.Vector3(); if(ray.ray.intersectPlane(plane,q)) p=q; }
+  if(p) zoomTo(p,0.55);
+}
+renderer.domElement.addEventListener("pointermove",e=>{ if(e.pointerType==="mouse"&&e.buttons===0) showTip(e,0); });
+// keep Safari's page pinch-zoom out of the 3D view
+["gesturestart","gesturechange"].forEach(ev=>viewer.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
+$("zIn").onclick=()=>schOn?schZoomC(0.7):zoomBy(0.75); $("zOut").onclick=()=>schOn?schZoomC(1.43):zoomBy(1.33); $("zFit").onclick=()=>schOn?schFit():view(false);
+$("zPan").onclick=()=>setPan(!panMode);
+function setFull(on){ viewer.classList.toggle("expanded",on); document.body.classList.toggle("noscroll",on); $("zFull").setAttribute("aria-pressed",on); resize(); }
+$("zFull").onclick=()=>setFull(!viewer.classList.contains("expanded"));
+
+/* ---------------- KiCad schematic view (same gestures, linked to the build steps) ---------------- */
+const SCH=DATA.schematic; let schOn=false, svb=null, schNet=null, schReady=false;
+const svgEl=$("schSvg"), schBox=$("sch");
+function schApply(){ svgEl.setAttribute("viewBox",svb.map(v=>v.toFixed(2)).join(" ")); }
+function schFit(){ svb=SCH.viewBox.slice(); schApply(); }
+function schPoint(x,y){ const r=svgEl.getBoundingClientRect(), s=Math.max(svb[2]/r.width,svb[3]/r.height);
+  return [svb[0]+(svb[2]-r.width*s)/2+(x-r.left)*s, svb[1]+(svb[3]-r.height*s)/2+(y-r.top)*s, s]; }
+let schMouse=null;   // last pointer position over the schematic (macOS Safari pinch events carry no position)
+function schZoom(cx,cy,f){ const lim=SCH.viewBox[2];
+  if(!Number.isFinite(cx)||!Number.isFinite(cy)){ const r=svgEl.getBoundingClientRect(); [cx,cy]=schMouse||[r.left+r.width/2,r.top+r.height/2]; }
+  if(!Number.isFinite(f)||f<=0) return; f=Math.max(18/svb[2],Math.min(lim*1.6/svb[2],f)); const [px,py]=schPoint(cx,cy);
+  svb=[px-(px-svb[0])*f,py-(py-svb[1])*f,svb[2]*f,svb[3]*f]; schApply(); }
+function schZoomC(f){ const r=svgEl.getBoundingClientRect(); schZoom(r.left+r.width/2,r.top+r.height/2,f); }
+function schPan(dx,dy){ const s=schPoint(0,0)[2]; svb[0]-=dx*s; svb[1]-=dy*s; schApply(); }
+function schSync(){
+  if(!schReady) return;
+  svgEl.querySelectorAll(".cur,.sel,.hl,.probe").forEach(e=>e.classList.remove("cur","sel","hl","probe"));
+  const mark=(sel,c)=>svgEl.querySelectorAll(sel).forEach(e=>e.classList.add(c));
+  const p=curPart()?partsById[curPart()]:null;
+  if(p){ if(p.kind==="wire"){ if(p.net) mark(`[data-net="${CSS.escape(p.net)}"]`,"hl"); } else mark(`g[data-ref="${CSS.escape(p.ref)}"]`,"cur"); }
+  if(selected&&partsById[selected]) mark(`g[data-ref="${CSS.escape(partsById[selected].ref)}"]`,"sel");
+  if(schNet) mark(`[data-net="${CSS.escape(schNet)}"]`,"hl");
+  const s=curStep(); if(s.type==="check") s.probes.forEach(pr=>{ const l=probeHole(pr.probe); if(l&&l.net) mark(`.w[data-net="${CSS.escape(l.net)}"]`,"probe"); });
+}
+function setSch(on){
+  schOn=on; if(on&&!schReady){ svgEl.innerHTML=SCH.svg; schReady=true; schFit(); }
+  schBox.hidden=!on; viewer.classList.toggle("schmode",on); tip.hidden=true; renderChrome(); schSync();
+}
+$("btnSch").onclick=()=>setSch(true); $("tab3d").onclick=()=>setSch(false);
+(function(){
+  const pts=new Map(); let mode=null, two=null, lastTap=0, lastXY=[0,0], downXY=null;
+  schBox.addEventListener("pointerdown",e=>{ try{schBox.setPointerCapture(e.pointerId);}catch(err){} pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pts.size===1){ mode="pan"; downXY=[e.clientX,e.clientY]; } else if(pts.size===2){ const [a,b]=[...pts.values()]; mode="two"; two={d:Math.hypot(a.x-b.x,a.y-b.y),mx:(a.x+b.x)/2,my:(a.y+b.y)/2}; } });
+  schBox.addEventListener("pointermove",e=>{ schMouse=[e.clientX,e.clientY]; const p=pts.get(e.pointerId); if(!p) return; const px=p.x,py=p.y; p.x=e.clientX; p.y=e.clientY;
+    if(mode==="pan"&&pts.size===1) schPan(p.x-px,p.y-py);
+    else if(mode==="two"&&pts.size===2){ const [a,b]=[...pts.values()], d=Math.hypot(a.x-b.x,a.y-b.y), mx=(a.x+b.x)/2, my=(a.y+b.y)/2;
+      schZoom(mx,my,two.d/Math.max(1,d)); schPan(mx-two.mx,my-two.my); two={d,mx,my}; } });
+  const end=e=>{ const p=pts.get(e.pointerId); if(!p) return; pts.delete(e.pointerId);
+    if(pts.size===0){ const tapped=mode==="pan"&&downXY&&Math.hypot(e.clientX-downXY[0],e.clientY-downXY[1])<6; mode=null;
+      if(tapped){ const now=performance.now();
+        if(now-lastTap<320&&Math.hypot(e.clientX-lastXY[0],e.clientY-lastXY[1])<30){ lastTap=0; schZoom(e.clientX,e.clientY,0.5); return; }
+        lastTap=now; lastXY=[e.clientX,e.clientY]; schTap(e); } }
+    else { const q=[...pts.values()][0]; mode="pan"; downXY=null; } };
+  schBox.addEventListener("pointerup",end); schBox.addEventListener("pointercancel",end);
+  schBox.addEventListener("wheel",e=>{ e.preventDefault(); const k=e.deltaMode===1?16:1, dx=e.deltaX*k, dy=e.deltaY*k;
+    if(e.ctrlKey){ schZoom(e.clientX,e.clientY,Math.exp(dy*0.012)); return; }
+    if(e.deltaMode===0&&(Math.abs(dx)>0.5||Math.abs(dy)<40)) schPan(-dx,-dy); else schZoom(e.clientX,e.clientY,Math.exp(dy*0.0018)); },{passive:false});
+  // Safari pinch (Mac trackpad, and iPad / iPhone when pointer events did not deliver both fingers)
+  let sg=null;
+  schBox.addEventListener("gesturestart",e=>{ e.preventDefault(); e.stopPropagation(); if(pts.size>=2) return;
+    const r=svgEl.getBoundingClientRect(), c=Number.isFinite(e.clientX)?[e.clientX,e.clientY]:(schMouse||[r.left+r.width/2,r.top+r.height/2]);
+    sg={s:1,x:c[0],y:c[1]}; mode="gesture"; },{passive:false});
+  schBox.addEventListener("gesturechange",e=>{ e.preventDefault(); e.stopPropagation(); if(!sg||pts.size>=2||!(e.scale>0)) return; schZoom(sg.x,sg.y,sg.s/e.scale); sg.s=e.scale; },{passive:false});
+  schBox.addEventListener("gestureend",e=>{ e.preventDefault(); e.stopPropagation(); sg=null; if(mode==="gesture") mode=null; },{passive:false});
+})();
+function schTap(e){
+  const el=document.elementFromPoint(e.clientX,e.clientY); const g=el&&el.closest("g[data-ref]"), n=el&&el.closest("[data-net]");
+  const r=viewer.getBoundingClientRect(); tip.style.left=(e.clientX-r.left)+"px"; tip.style.top=(e.clientY-r.top)+"px";
+  if(g&&!g.classList.contains("pwr")){ const ref=g.dataset.ref, p=L.parts.find(q=>q.ref===ref&&q.kind!=="wire");
+    schNet=null; if(p){ selected=p.id; tip.hidden=true; } else { selected=null; tip.textContent=t("schNotPlaced",ref+" "+g.dataset.val); tip.hidden=false; }
+    refreshScene(); renderPart(); if(p&&innerWidth<980) $("partCard").scrollIntoView({behavior:"smooth",block:"nearest"}); return; }
+  if(n&&n.dataset.net){ schNet=schNet===n.dataset.net?null:n.dataset.net; tip.textContent=t("schNet",n.dataset.net); tip.hidden=!schNet; schSync(); return; }
+  schNet=null; selected=null; tip.hidden=true; refreshScene(); renderPart();
+}
+
+/* ---------------- Apple-Maps-style gestures (replaces OrbitControls input) ---------------- */
+controls.enabled=false;                                  // OrbitControls only keeps distance / tilt limits now
+const G={ptrs:new Map(),mode:null,vel:new THREE.Vector3(),inertia:false,two:null,tapT:0,tapX:0,tapY:0,multi:false,t:0,anchor:null};
+const cvs=renderer.domElement;
+function ground(x,y){ const r=cvs.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((x-r.left)/r.width*2-1,-(y-r.top)/r.height*2+1),camera);
+  const q=new THREE.Vector3(); return ray.ray.intersectPlane(plane,q)?q:null; }
+function moveBoth(d){ controls.target.add(d); camera.position.add(d); }
+// step change: keep the view as it is when the part is already in the clear area; otherwise slide (no rotate / zoom)
+// so the part sits in the middle of the area not covered by the tabs, toolbar, legend and map buttons
+function focusPart(id){
+  if(!groups[id]) return; const fr=freeRect(), r=cvs.getBoundingClientRect();
+  box.setFromObject(groups[id]); const c=box.getCenter(new THREE.Vector3()), q=c.clone().project(camera);
+  { const P=partsById[id], hv=P?P.leads.filter(l=>!l.elvis).map(holeV).filter(Boolean):[];   // centre on the holes the part goes into
+    if(hv.length){ c.set(0,0,0); hv.forEach(v=>c.add(v)); c.divideScalar(hv.length); if(underSide()) c.y=UNDER; q.copy(c).project(camera); } }
+  if(autoZoom&&!schOn){                       // closer view: the part plus about a quarter of the board around it
+    const {size}=bounds, ps=box.getSize(new THREE.Vector3()).length(), asp=(fr.x1-fr.x0)/Math.max(1,fr.y1-fr.y0), want=Math.max(size*0.7,ps*3.2,controls.minDistance)*Math.min(2.2,Math.max(1,1.5/asp));
+    const off=camera.position.clone().sub(controls.target), dist=off.length();
+    const g=ground(r.left+(fr.x0+fr.x1)/2,r.top+(fr.y0+fr.y1)/2);
+    const inView=q.z<1&&(q.x+1)/2*fr.W>fr.x0+40&&(q.x+1)/2*fr.W<fr.x1-40&&(1-q.y)/2*fr.H>fr.y0+40&&(1-q.y)/2*fr.H<fr.y1-40;
+    if(g&&(dist>want*1.25||!inView)){
+      const nd=Math.min(dist,want), k=nd/dist, shift=controls.target.clone().sub(g).setY(0).multiplyScalar(k);
+      const T=c.clone().setY(0).add(shift); T.y=controls.target.y; autoFit=null;
+      tween={from:controls.target.clone(),to:T,cfrom:camera.position.clone(),cto:T.clone().add(off.setLength(nd)),t:0}; return; }
+  }
+  const px=(q.x+1)/2*fr.W, py=(1-q.y)/2*fr.H, m=Math.min(60,(fr.x1-fr.x0)*0.15,(fr.y1-fr.y0)*0.15);
+  if(q.z<1&&px>fr.x0+m&&px<fr.x1-m&&py>fr.y0+m&&py<fr.y1-m) return;
+  const g=ground(r.left+(fr.x0+fr.x1)/2,r.top+(fr.y0+fr.y1)/2); if(!g) return;
+  const d=c.setY(0).sub(g.setY(0)); autoFit=null;
+  tween={from:controls.target.clone(),to:controls.target.clone().add(d),cfrom:camera.position.clone(),cto:camera.position.clone().add(d),t:0};
+}
+function panScreen(x0,y0,x1,y1){ const a=ground(x0,y0), b=ground(x1,y1); if(!a||!b) return null; const d=a.sub(b); d.y=0; if(d.length()>40) return null; moveBoth(d); return d; }
+function zoomAround(P,f){ const t=controls.target, off=camera.position.clone().sub(t), r=off.length();
+  const nr=Math.min(controls.maxDistance,Math.max(controls.minDistance,r*f)); f=nr/r;
+  if(P){ const y=t.y; t.copy(P.clone().add(t.clone().sub(P).multiplyScalar(f))); t.y=y; }
+  camera.position.copy(t).add(off.multiplyScalar(f)); }
+function rotateAround(P,a){ const q=new THREE.Quaternion().setFromAxisAngle(UP,a), c=P||controls.target.clone();
+  controls.target.sub(c).applyQuaternion(q).add(c); camera.position.sub(c).applyQuaternion(q).add(c); }
+function tiltBy(dp){ const off=camera.position.clone().sub(controls.target), sp=new THREE.Spherical().setFromVector3(off);
+  sp.phi=Math.max(0.06,Math.min(controls.maxPolarAngle,sp.phi+dp)); sp.makeSafe(); off.setFromSpherical(sp); camera.position.copy(controls.target).add(off); }
+function orbitBy(dx,dy,sx,tw){ rotateAround(null,dx*0.008*(sx||-1)); tiltBy(-dy*0.006*(tw||1)); }
+// Seen from underneath (perfboard solder side) a turn about "up" runs the other way on screen: +1 above, -1 below
+const viewSign=()=>camera.position.y>=controls.target.y?1:-1;
+// Drag-to-rotate works like turning a lazy susan by hand: the point you grab follows the pointer, whether it is the
+// near or the far half of the board, above or below it. Returns the factor for orbitBy (decided once per drag).
+function grabSign(x,y){ const g=ground(x,y); if(!g) return -1;
+  const T=controls.target, r=cvs.getBoundingClientRect(), q=new THREE.Quaternion().setFromAxisAngle(UP,-0.05);
+  const a=g.clone().project(camera), b=g.clone().sub(T).applyQuaternion(q).add(T).project(camera);   // camera turned by +0.05 = point turned by -0.05
+  const vx=(b.x-a.x)*r.width/2; return Math.abs(vx)<0.4?-1:Math.sign(vx); }
+cvs.addEventListener("contextmenu",e=>e.preventDefault());
+cvs.addEventListener("pointerdown",e=>{
+  try{ cvs.setPointerCapture(e.pointerId); }catch(err){} G.inertia=false; tween=null;
+  G.ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY});
+  if(G.ptrs.size===1){
+    G.multi=false; const now=performance.now();
+    const dbl=e.pointerType!=="mouse"&&now-G.tapT<300&&Math.hypot(e.clientX-G.tapX,e.clientY-G.tapY)<40;
+    const orbit=e.pointerType==="mouse"&&(e.button===2||e.ctrlKey||e.altKey||e.metaKey);
+    G.mode=dbl?"dtzoom":(orbit||panMode)?"orbit":"pan"; G.anchor=ground(e.clientX,e.clientY); G.vel.set(0,0,0); G.t=now;
+    if(G.mode==="orbit"){ G.sx=grabSign(e.clientX,e.clientY); G.tw=viewSign(); }
+  }else if(G.ptrs.size===2){
+    const [a,b]=[...G.ptrs.values()]; a.x0=a.x; a.y0=a.y; b.x0=b.x; b.y0=b.y; G.multi=true; G.mode="two";
+    G.two={d:Math.hypot(a.x-b.x,a.y-b.y),ang:Math.atan2(b.y-a.y,b.x-a.x),mx:(a.x+b.x)/2,my:(a.y+b.y)/2,kind:null,t:performance.now(),moved:false,vs:viewSign()};
+  }
+});
+cvs.addEventListener("pointermove",e=>{
+  G.mouse=[e.clientX,e.clientY];
+  const p=G.ptrs.get(e.pointerId); if(!p) return; const px=p.x, py=p.y; p.x=e.clientX; p.y=e.clientY;
+  if(G.ptrs.size===1){
+    if(G.mode==="pan"){ const d=panScreen(px,py,p.x,p.y); if(d){ const now=performance.now(), dt=Math.max(8,now-G.t); G.vel.lerp(d.multiplyScalar(16/dt),0.6); G.t=now; } }
+    else if(G.mode==="orbit") orbitBy(p.x-px,p.y-py,G.sx,G.tw);
+    else if(G.mode==="dtzoom") zoomAround(G.anchor,Math.exp(-(p.y-py)*0.012));        // drag down = zoom in, up = zoom out
+  }else if(G.ptrs.size===2&&G.two){
+    const [a,b]=[...G.ptrs.values()], T=G.two, d=Math.hypot(a.x-b.x,a.y-b.y), ang=Math.atan2(b.y-a.y,b.x-a.x), mx=(a.x+b.x)/2, my=(a.y+b.y)/2;
+    if(!T.kind){
+      const da=a.y-a.y0, db=b.y-b.y0, sameUp=Math.sign(da)===Math.sign(db)&&Math.abs(da)>5&&Math.abs(db)>5;
+      const vertical=Math.abs(da)>1.8*Math.abs(a.x-a.x0)&&Math.abs(db)>1.8*Math.abs(b.x-b.x0), spread=Math.abs(d-Math.hypot(a.x0-b.x0,a.y0-b.y0));
+      if(sameUp&&vertical&&spread<18) T.kind="tilt";
+      else if(spread>12||Math.abs(ang-T.ang)>0.12||Math.hypot(mx-T.mx,my-T.my)>14) T.kind="pinch";
+    }
+    if(T.kind==="tilt") tiltBy(-(my-T.my)*0.007*T.vs);
+    else if(T.kind==="pinch"){ let dA=ang-T.ang; if(dA>Math.PI) dA-=2*Math.PI; if(dA<-Math.PI) dA+=2*Math.PI;
+      const P=ground(mx,my); zoomAround(P,T.d/Math.max(1,d)); rotateAround(ground(mx,my),dA*T.vs); panScreen(T.mx,T.my,mx,my); }
+    if(T.kind){ T.moved=true; T.d=d; T.ang=ang; T.mx=mx; T.my=my; }   // until the gesture is classified, measure from where the fingers started
+  }
+});
+function endPtr(e){
+  const p=G.ptrs.get(e.pointerId); if(!p) return;
+  if(G.mode==="two"&&G.two&&!G.two.moved&&G.ptrs.size===2&&performance.now()-G.two.t<320){ zoomBy(1.6); G.two.moved=true; }   // two-finger tap = zoom out
+  G.ptrs.delete(e.pointerId);
+  if(G.ptrs.size===0){
+    if(G.mode==="pan"&&performance.now()-G.t<80&&G.vel.length()>0.03) G.inertia=true;
+    if(e.pointerType!=="mouse"&&Math.hypot(p.x-p.x0,p.y-p.y0)<12&&G.mode!=="two"){ G.tapT=performance.now(); G.tapX=p.x; G.tapY=p.y; }
+    G.mode=null;
+  }else if(G.ptrs.size===1){ const q=[...G.ptrs.values()][0]; q.x0=q.x; q.y0=q.y; G.mode=panMode?"orbit":"pan"; G.vel.set(0,0,0); G.t=performance.now();
+    if(G.mode==="orbit"){ G.sx=grabSign(q.x,q.y); G.tw=viewSign(); } }
+}
+cvs.addEventListener("pointerup",endPtr); cvs.addEventListener("pointercancel",endPtr);
+cvs.addEventListener("wheel",e=>{ autoFit=null;
+  e.preventDefault(); G.inertia=false; tween=null;
+  const P=ground(e.clientX,e.clientY), k=e.deltaMode===1?16:1, dx=e.deltaX*k, dy=e.deltaY*k;
+  if(e.ctrlKey){ zoomAround(P,Math.exp(dy*0.012)); return; }                 // trackpad pinch (Chrome/Edge/Firefox) or ctrl+wheel
+  if(e.altKey){ orbitBy(-dx,-dy,-1,viewSign()); return; }
+  const trackpad=e.deltaMode===0&&(Math.abs(dx)>0.5||Math.abs(dy)<40);      // two-finger scroll moves like Maps; a mouse wheel zooms
+  if(trackpad||e.shiftKey) panScreen(e.clientX,e.clientY,e.clientX-dx,e.clientY-dy);
+  else zoomAround(P,Math.exp(dy*0.0018));
+},{passive:false});
+let gs=null;                                                               // Safari (Mac trackpad) pinch + rotate
+// Safari pinch / twist: Mac trackpad, and the iPad / iPhone backup when pointer events did not deliver both fingers
+viewer.addEventListener("gesturestart",e=>{ e.preventDefault(); autoFit=null; if(schOn||G.ptrs.size>=2) return;
+  const r=cvs.getBoundingClientRect(), c=Number.isFinite(e.clientX)?[e.clientX,e.clientY]:(G.mouse||[r.left+r.width/2,r.top+r.height/2]);
+  gs={s:1,r:0,x:c[0],y:c[1],vs:viewSign()}; G.mode="gesture"; G.inertia=false; },{passive:false});
+viewer.addEventListener("gesturechange",e=>{ e.preventDefault(); if(schOn||!gs||G.ptrs.size>=2) return; const P=ground(gs.x,gs.y);
+  zoomAround(P,gs.s/e.scale); rotateAround(P,(e.rotation-gs.r)*Math.PI/180*gs.vs); gs.s=e.scale; gs.r=e.rotation; },{passive:false});
+viewer.addEventListener("gestureend",e=>{ e.preventDefault(); gs=null; if(G.mode==="gesture") G.mode=null; },{passive:false});
+$("zNorth").onclick=()=>{ autoFit=null; const t=controls.target, off=camera.position.clone().sub(t), sp=new THREE.Spherical().setFromVector3(off);
+  sp.theta=0; sp.phi=Math.min(controls.maxPolarAngle,0.9); off.setFromSpherical(sp); tween={from:t.clone(),to:t.clone(),cfrom:camera.position.clone(),cto:t.clone().add(off),t:0}; };
+renderer.domElement.addEventListener("pointerleave",()=>tip.hidden=true);
+addEventListener("keydown",e=>{
+  if(e.key==="Escape"&&$("drawer").classList.contains("open")){ setDrawer(false); e.preventDefault(); return; }
+  const tg=e.target, free=tg===document.body||tg===document.documentElement||tg.tagName==="CANVAS"||tg.id==="slider"||tg.id==="next"||tg.id==="prev";
+  if((e.key==="PageDown"||(e.key===" "&&free))&&!$("drawer").classList.contains("open")&&tg.id!=="find"){ go(cur+1); e.preventDefault(); return; }
+  if(e.key==="PageUp"&&!$("drawer").classList.contains("open")&&tg.id!=="find"){ go(cur-1); e.preventDefault(); return; }
+  if(e.target.tagName==="INPUT") return;   // the slider handles its own arrow keys
+  if(e.key==="+"||e.key==="="){zoomBy(0.75);e.preventDefault();} if(e.key==="-"||e.key==="_"){zoomBy(1.33);e.preventDefault();}
+  if(e.key==="0"){view(false);e.preventDefault();} if(e.key==="Escape"&&viewer.classList.contains("expanded")) setFull(false);
+  if(e.key==="ArrowRight"){go(cur+1);e.preventDefault();} if(e.key==="ArrowLeft"){go(cur-1);e.preventDefault();} });
+$("btnAll").onclick=()=>{showAll=!showAll;$("btnAll").setAttribute("aria-pressed",showAll);refreshScene();};
+$("btnZoom").onclick=()=>{ autoZoom=!autoZoom; try{localStorage.setItem("elvisZoom",autoZoom?"1":"0");}catch(e){} $("btnZoom").setAttribute("aria-pressed",autoZoom); const id=curPart(); if(autoZoom&&id) focusPart(id); };
+$("btnFocus").onclick=()=>{ focusMode=!focusMode; try{localStorage.setItem("elvisFocus",focusMode?"1":"0");}catch(e){} $("btnFocus").setAttribute("aria-pressed",focusMode); refreshScene(); };
+function computeFitBox(){
+  const b=new THREE.Box3(), tmp=new THREE.Box3(); world.updateMatrixWorld(true);
+  world.traverseVisible(o=>{ if(!o.isMesh||!o.geometry) return;   // only what is shown now: hidden later parts (off-board buzzer, reed) do not shrink the view
+    if(!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+    tmp.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld); if(Number.isFinite(tmp.min.x)) b.union(tmp); });
+  if(b.isEmpty()) b.setFromCenterAndSize(V(bounds.cx,0,bounds.cz),V(bounds.w||60,2,bounds.d||30));
+  b.min.y=Math.max(b.min.y,-1.2); b.max.y=Math.min(Math.max(b.max.y,0.5),3); b.min.z-=1.5;   // zone labels sit just above the board edge
+  fitBox=b;
+}
+function freeRect(){   // the part of the 3D view not covered by the tabs, toolbar, legend and map controls
+  const r=viewer.getBoundingClientRect(), W=r.width, H=r.height; let top=10,bottom=10,left=10,right=10;
+  for(const el of viewer.querySelectorAll(".viewtabs,.vtools")){ if(!el.offsetWidth) continue; const q=el.getBoundingClientRect(); top=Math.max(top,q.bottom-r.top+8); }
+  const lg=$("legend"); if(lg.offsetWidth){ bottom=Math.max(bottom,r.bottom-lg.getBoundingClientRect().top+6); }
+  const z=viewer.querySelector(".zoomctl").getBoundingClientRect();
+  if(z.width>z.height) bottom=Math.max(bottom,r.bottom-z.top+6); else { right=Math.max(right,r.right-z.left+8); left=Math.max(left,right*0.4); }
+  if(W-left-right<120){ left=right=10; } if(H-top-bottom<120){ top=bottom=10; }
+  return {W,H,x0:left,x1:W-right,y0:top,y1:H-bottom};
+}
+function fitCamera(dir,instant){
+  computeFitBox(); const fr=freeRect(); if(!fr.W||!fr.H) return;
+  const cam=camera.clone(); cam.aspect=fr.W/fr.H; cam.updateProjectionMatrix();
+  const B=fitBox, pts=[]; for(const x of [B.min.x,B.max.x]) for(const y of [B.min.y,B.max.y]) for(const z of [B.min.z,B.max.z]) pts.push(V(x,y,z));
+  const nx0=fr.x0/fr.W*2-1, nx1=fr.x1/fr.W*2-1, ny0=1-fr.y1/fr.H*2, ny1=1-fr.y0/fr.H*2, q=V(0,0,0);
+  const T=B.getCenter(V(0,0,0)).setY(0); let D=B.getSize(V(0,0,0)).length()*1.2; const tanV=Math.tan(THREE.MathUtils.degToRad(cam.fov)/2);
+  for(let i=0;i<14;i++){
+    cam.position.copy(T).addScaledVector(dir,D); cam.lookAt(T); cam.updateMatrixWorld();
+    let a=1e9,b=-1e9,c=1e9,d=-1e9; for(const p of pts){ q.copy(p).project(cam); a=Math.min(a,q.x); b=Math.max(b,q.x); c=Math.min(c,q.y); d=Math.max(d,q.y); }
+    const s=Math.max((b-a)/(nx1-nx0),(d-c)/(ny1-ny0))/0.96;
+    const hh=D*tanV, hw=hh*cam.aspect, R=V(1,0,0).applyQuaternion(cam.quaternion), U=V(0,1,0).applyQuaternion(cam.quaternion);
+    const F=V(U.x,0,U.z), fl=F.length();
+    T.addScaledVector(V(R.x,0,R.z).normalize(),((a+b)/2-(nx0+nx1)/2)/2*hw*2);
+    if(fl>0.15) T.addScaledVector(F.normalize(),((c+d)/2-(ny0+ny1)/2)/2*hh*2/fl);
+    D=Math.min(controls.maxDistance,Math.max(controls.minDistance,D*(i<10?s:Math.sqrt(s))));
+  }
+  const pos=T.clone().addScaledVector(dir,D);
+  if(instant){ controls.target.copy(T); camera.position.copy(pos); tween=null; }
+  else tween={from:controls.target.clone(),to:T,cfrom:camera.position.clone(),cto:pos,t:0};
+}
+const DIR3D=V(0,0.62,0.78).normalize(), DIRTOP=V(0,1,0.002).normalize();
+function view(top,instant){ const dir=top?DIRTOP:DIR3D; fitCamera(dir,instant); autoFit={dir}; }
+$("btnTop").onclick=()=>view(true);
+$("btnFlip").onclick=()=>{ autoFit=null; const {cx,cz,size}=bounds; camera.position.set(cx,-size*0.8,cz+size*0.55); focusOn(V(cx,-0.3,cz)); }; $("btn3d").onclick=()=>view(false);
+let lastW=0,lastH=0,resizeRaf=0;
+function resize(){
+  const w=Math.round(viewer.clientWidth), h=Math.round(viewer.clientHeight);
+  if(!w||!h||(w===lastW&&h===lastH)) return;            // nothing really changed: keep the canvas (resizing clears it)
+  lastW=w; lastH=h; renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix();
+  if(autoFit) fitCamera(autoFit.dir,true);
+  renderer.render(scene,camera);                          // repaint at once so no blank frame is shown
+}
+new ResizeObserver(()=>{ if(!resizeRaf) resizeRaf=requestAnimationFrame(()=>{ resizeRaf=0; resize(); }); }).observe(viewer);
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",applyTheme);
+new MutationObserver(applyTheme).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+
+// 3D view + side panel fill the space left under the header (re-measured only when the width changes,
+// never on the iOS toolbar show/hide while scrolling, which used to make the canvas flash)
+function fitBench(){}   // v3: the app grid sizes the 3D window
+addEventListener("resize",()=>fitBench(false));
+{ // re-measure when anything above the 3D view changes height (language, layout description, header wrapping)
+  let lastTop=-1, raf=0; const chk=()=>{ raf=0; const t=Math.round(viewer.getBoundingClientRect().top+scrollY); if(t!==lastTop){ lastTop=t; fitBench(true); } };
+  const ro=new ResizeObserver(()=>{ if(!raf) raf=requestAnimationFrame(chk); });
+  [document.querySelector("header"),$("layoutDesc"),$("rail").parentElement,$("stepNav")].forEach(el=>el&&ro.observe(el)); } addEventListener("orientationchange",()=>setTimeout(()=>fitBench(true),300));
+function setDrawer(on){ const d=$("drawer"), was=d.classList.contains("open"); if(on===was) return;
+  d.classList.toggle("open",on); d.setAttribute("aria-hidden",!on); $("scrim").hidden=!on; $("btnIndex").setAttribute("aria-expanded",on);
+  if(on){ const li=document.querySelector("#stepList li.cur"); requestAnimationFrame(()=>{ if(li) d.scrollTop=Math.max(0,li.offsetTop-d.clientHeight/2); $("drawerX").focus({preventScroll:true}); }); }
+  else $("btnIndex").focus({preventScroll:true}); }
+$("btnIndex").onclick=()=>setDrawer(!$("drawer").classList.contains("open"));
+$("drawerX").onclick=()=>setDrawer(false); $("scrim").onclick=()=>setDrawer(false);
+$("stepList").addEventListener("click",e=>{ if(e.target.closest("li")) setDrawer(false); });
+const isDark=()=>{ const th=document.documentElement.dataset.theme; return th?th==="dark":matchMedia("(prefers-color-scheme: dark)").matches; };
+$("btnTheme").onclick=()=>{ const nt=isDark()?"light":"dark"; document.documentElement.dataset.theme=nt; try{localStorage.setItem("elvisTheme",nt);}catch(e){} };
+addEventListener("keyup",e=>{ if(e.key===" "&&(e.target.id==="next"||e.target.id==="prev")) e.preventDefault(); },true);
+(function(){ const dial=$("dial"), sl=$("slider"), tp=$("dialTip"); let hideT=0;
+  const N=()=>L.steps.length, idxAt=x=>{ const r=dial.getBoundingClientRect(); return Math.max(0,Math.min(N()-1,Math.round((x-r.left)/r.width*(N()-1)))); };
+  const show=k=>{ clearTimeout(hideT); const r=dial.getBoundingClientRect(); tp.hidden=false;
+    tp.innerHTML=`<span class="n">${String(L.steps[k].n).padStart(3,"0")}</span>${stepLabel(k)}`;
+    const w=tp.offsetWidth, x=k/Math.max(1,N()-1)*r.width; tp.style.left=Math.max(w/2-24,Math.min(r.width-w/2+24,x))+"px"; };
+  const hide=ms=>{ clearTimeout(hideT); hideT=setTimeout(()=>{ tp.hidden=true; },ms); };
+  sl.addEventListener("pointermove",e=>{ if(e.pointerType==="mouse") show(idxAt(e.clientX)); });
+  sl.addEventListener("pointerleave",()=>hide(150));
+  sl.addEventListener("input",()=>show(+sl.value));
+  sl.addEventListener("pointerup",()=>hide(900)); sl.addEventListener("change",()=>hide(900));
+  // touch: Safari does not move a range input when the track is tapped, so jump there ourselves
+  sl.addEventListener("pointerdown",e=>{ if(e.pointerType==="mouse") return; const k=idxAt(e.clientX); if(Math.abs(k-cur)>1){ sl.value=k; go(k,true); show(k); } });
+})();
+applyTheme(); setLayout(LI); fitBench(true); resize();
+requestAnimationFrame(()=>requestAnimationFrame(()=>{ $("loading").hidden=true; }));
+/* Render on demand: the GPU only works while something moves (camera, tween, damping, inertia, the
+   short highlight pulse after a step change). When idle the loop stops completely -> near-zero power. */
+let looping=false, frames=0, pulseId=null, pulseT0=0; const PULSE_MS=5000;
+function invalidate(n){ frames=Math.max(frames,n||2); if(!looping&&!document.hidden){ looping=true; requestAnimationFrame(loop); } }
+function loop(now){
+  let busy=false;
+  if(tween){ tween.t=Math.min(1,tween.t+0.06); const k=1-(1-tween.t)**3; controls.target.lerpVectors(tween.from,tween.to,k); if(tween.cto) camera.position.lerpVectors(tween.cfrom,tween.cto,k); if(tween.t>=1) tween=null; busy=true; }
+  if(G.inertia){ moveBoth(G.vel); G.vel.multiplyScalar(0.9); if(G.vel.length()<0.004) G.inertia=false; busy=true; }
+  if(controls.update()) busy=true;                                  // true while OrbitControls damping is still settling
+  const id=curPart();
+  if(id!==pulseId){ pulseId=id; pulseT0=now; }
+  if(id&&id!==selected){ const el=now-pulseT0;
+    if(el<PULSE_MS){ setEmissive(id,0xffa040,0.35+0.3*Math.sin(el/250)); busy=true; } else setEmissive(id,0xffa040,0.5); }
+  { const u=underSide(); plane.constant=u?-UNDER:0; if(u!==sideUnder) drawMarks(); }
+  if(busy||frames>0){
+    if(frames>0) frames--;
+    if(!schOn){ const o=camera.position.clone().sub(controls.target); $("needle").style.transform=`rotate(${(-Math.atan2(o.x,o.z))*180/Math.PI}deg)`;
+      renderer.render(scene,camera); }
+  }
+  if(busy||frames>0) requestAnimationFrame(loop); else looping=false;
+}
+controls.addEventListener("change",()=>invalidate());
+["pointerdown","pointermove","pointerup","wheel","keydown","click","input","change","touchstart","touchmove","gesturechange"].forEach(ev=>
+  addEventListener(ev,()=>invalidate(),{capture:true,passive:true}));
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden){ pulseT0=performance.now(); invalidate(); } });
+for(const fn of ["refreshScene","drawMarks","renderAll","go","setLayout","applyTheme","resize","setSch","zoomBy","focusOn","focusPart","fitCamera","view"]){
+  const f=window[fn]; if(typeof f==="function") window[fn]=function(){ const r=f.apply(this,arguments); invalidate(); return r; }; }
+invalidate(4);
+</script>

@@ -1,0 +1,170 @@
+{
+  "name": "close_within_grace",
+  "passed": true,
+  "samples": 51191,
+  "checks": [
+    {
+      "test": "No simultaneous SET and RESET after settling",
+      "passed": true,
+      "overlap_samples": 0
+    },
+    {
+      "test": "Held button or timed grace continuously inhibits SET and silences buzzer",
+      "passed": true,
+      "start_s": 0.2,
+      "stop_s": 3.45
+    },
+    {
+      "test": "Door closed before expiry stays continuously quiet",
+      "passed": true,
+      "start_s": 0.2,
+      "stop_s": 4.3
+    },
+    {
+      "test": "RESET release grace duration in calibrated range",
+      "passed": true,
+      "release_s": 0.5,
+      "grace_delay_s": 3.12978688,
+      "trim_ohms": 80000
+    },
+    {
+      "test": "Ordinary opening outside grace triggers within 100ms",
+      "passed": true,
+      "opening_s": 4.5,
+      "response_ms": 15.585159999999654
+    },
+    {
+      "test": "Release starts grace",
+      "passed": true,
+      "time_s": 0.599965375,
+      "alarm": 0,
+      "reset_enable_V": 0.0627505722
+    },
+    {
+      "test": "Still quiet before closing",
+      "passed": true,
+      "time_s": 2.39996538,
+      "alarm": 0,
+      "reset_enable_V": 0.0627505321
+    },
+    {
+      "test": "Closed before expiry cancels intrusion",
+      "passed": true,
+      "time_s": 3.79998029,
+      "alarm": 0,
+      "reset_enable_V": 0.0627508679
+    },
+    {
+      "test": "Later ordinary opening alarms immediately",
+      "passed": true,
+      "time_s": 4.69998471,
+      "alarm": 1,
+      "reset_enable_V": 4.76788486
+    },
+    {
+      "test": "NE555 reset LOW <0.3V when cleared",
+      "passed": true,
+      "maximum_V": 0.0627536848
+    },
+    {
+      "test": "Normal green ON red OFF buzzer OFF",
+      "passed": true,
+      "green_min_mA": 1.8424634939393936,
+      "red_max_mA": 1.818181860960866e-08
+    },
+    {
+      "test": "Alarm red ON green OFF",
+      "passed": true,
+      "red_min_mA": 2.011644775757576,
+      "green_max_mA": 8.181818159007916e-08
+    },
+    {
+      "test": "Buzzer driver settled saturation <0.3V",
+      "passed": true,
+      "collector_99percent_V": 0.09712896138100001,
+      "maximum_settled_collector_V": 0.0971289659,
+      "output_edge_allowance_ms": 1
+    }
+  ],
+  "case": {
+    "name": "close_within_grace",
+    "stop": 5,
+    "maxstep": 0.0001,
+    "door": [
+      [
+        0,
+        1
+      ],
+      [
+        0.3,
+        0
+      ],
+      [
+        2.5,
+        1
+      ],
+      [
+        4.5,
+        0
+      ]
+    ],
+    "button": [
+      [
+        0,
+        0
+      ],
+      [
+        0.1,
+        1
+      ],
+      [
+        0.5,
+        0
+      ]
+    ],
+    "samples": [
+      [
+        0.6,
+        0,
+        "Release starts grace"
+      ],
+      [
+        2.4,
+        0,
+        "Still quiet before closing"
+      ],
+      [
+        3.8,
+        0,
+        "Closed before expiry cancels intrusion"
+      ],
+      [
+        4.7,
+        1,
+        "Later ordinary opening alarms immediately"
+      ]
+    ],
+    "quiet_grace_windows": [
+      [
+        0.2,
+        3.45
+      ]
+    ],
+    "quiet_windows": [
+      [
+        0.2,
+        4.3
+      ]
+    ],
+    "measure_delays": [
+      {
+        "release": 0.5
+      }
+    ],
+    "ordinary_openings": [
+      4.5
+    ]
+  },
+  "electrical_design_sha256": "908828cb580a6b5a2b569c57662ab1ce809c3b74111bccd6bc07960131bdb0db",
+  "simulation_models_sha256": "5947f50458b9e4a0a63f4641dabaaa1d6173fca834c600486c883aad49d0b576"
+}

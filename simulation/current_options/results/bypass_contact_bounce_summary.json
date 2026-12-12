@@ -1,0 +1,218 @@
+{
+  "name": "bypass_contact_bounce",
+  "passed": true,
+  "samples": 51585,
+  "checks": [
+    {
+      "test": "No simultaneous SET and RESET after settling",
+      "passed": true,
+      "overlap_samples": 0
+    },
+    {
+      "test": "Held button or timed grace continuously inhibits SET and silences buzzer",
+      "passed": true,
+      "start_s": 0.2,
+      "stop_s": 3.8
+    },
+    {
+      "test": "RESET release grace duration in calibrated range",
+      "passed": true,
+      "release_s": 0.903,
+      "grace_delay_s": 3.12846919,
+      "trim_ohms": 80000
+    },
+    {
+      "test": "Ordinary opening outside grace triggers within 100ms",
+      "passed": true,
+      "opening_s": 4.5,
+      "response_ms": 15.585159999999654
+    },
+    {
+      "test": "Opening bounce suppressed while held",
+      "passed": true,
+      "time_s": 0.399969157,
+      "alarm": 0,
+      "reset_enable_V": 0.0627534073
+    },
+    {
+      "test": "Closing bounce suppressed while held",
+      "passed": true,
+      "time_s": 0.800023338,
+      "alarm": 0,
+      "reset_enable_V": 0.0627536799
+    },
+    {
+      "test": "Release bounce retains grace",
+      "passed": true,
+      "time_s": 3.69996907,
+      "alarm": 0,
+      "reset_enable_V": 0.0627508073
+    },
+    {
+      "test": "Closed after grace remains quiet",
+      "passed": true,
+      "time_s": 4.19996263,
+      "alarm": 0,
+      "reset_enable_V": 0.0627508679
+    },
+    {
+      "test": "Next ordinary opening alarms",
+      "passed": true,
+      "time_s": 4.70004703,
+      "alarm": 1,
+      "reset_enable_V": 4.76788487
+    },
+    {
+      "test": "NE555 reset LOW <0.3V when cleared",
+      "passed": true,
+      "maximum_V": 0.0627536848
+    },
+    {
+      "test": "Normal green ON red OFF buzzer OFF",
+      "passed": true,
+      "green_min_mA": 1.8424634939393936,
+      "red_max_mA": 1.818181860960866e-08
+    },
+    {
+      "test": "Alarm red ON green OFF",
+      "passed": true,
+      "red_min_mA": 2.0116447575757577,
+      "green_max_mA": 8.181818212836912e-08
+    },
+    {
+      "test": "Buzzer driver settled saturation <0.3V",
+      "passed": true,
+      "collector_99percent_V": 0.09712866458,
+      "maximum_settled_collector_V": 0.0971286698,
+      "output_edge_allowance_ms": 1
+    }
+  ],
+  "case": {
+    "name": "bypass_contact_bounce",
+    "stop": 5,
+    "maxstep": 0.0001,
+    "door": [
+      [
+        0,
+        1
+      ],
+      [
+        0.3,
+        0
+      ],
+      [
+        0.3005,
+        1
+      ],
+      [
+        0.301,
+        0
+      ],
+      [
+        0.302,
+        1
+      ],
+      [
+        0.303,
+        0
+      ],
+      [
+        0.65,
+        1
+      ],
+      [
+        0.6505,
+        0
+      ],
+      [
+        0.651,
+        1
+      ],
+      [
+        0.652,
+        0
+      ],
+      [
+        0.653,
+        1
+      ],
+      [
+        4.5,
+        0
+      ]
+    ],
+    "button": [
+      [
+        0,
+        0
+      ],
+      [
+        0.1,
+        1
+      ],
+      [
+        0.9,
+        0
+      ],
+      [
+        0.9005,
+        1
+      ],
+      [
+        0.901,
+        0
+      ],
+      [
+        0.902,
+        1
+      ],
+      [
+        0.903,
+        0
+      ]
+    ],
+    "samples": [
+      [
+        0.4,
+        0,
+        "Opening bounce suppressed while held"
+      ],
+      [
+        0.8,
+        0,
+        "Closing bounce suppressed while held"
+      ],
+      [
+        3.7,
+        0,
+        "Release bounce retains grace"
+      ],
+      [
+        4.2,
+        0,
+        "Closed after grace remains quiet"
+      ],
+      [
+        4.7,
+        1,
+        "Next ordinary opening alarms"
+      ]
+    ],
+    "quiet_grace_windows": [
+      [
+        0.2,
+        3.8
+      ]
+    ],
+    "measure_delays": [
+      {
+        "release": 0.903
+      }
+    ],
+    "ordinary_openings": [
+      4.5
+    ]
+  },
+  "electrical_design_sha256": "908828cb580a6b5a2b569c57662ab1ce809c3b74111bccd6bc07960131bdb0db",
+  "simulation_models_sha256": "5947f50458b9e4a0a63f4641dabaaa1d6173fca834c600486c883aad49d0b576"
+}

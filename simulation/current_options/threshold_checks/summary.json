@@ -1,0 +1,44 @@
+[
+  {
+    "supply_V": 8.5,
+    "input_direction": "rising",
+    "expected_V": 4.55,
+    "measured_V": 4.55144468,
+    "passed": true
+  },
+  {
+    "supply_V": 8.5,
+    "input_direction": "falling",
+    "expected_V": 3.84,
+    "measured_V": 3.83938111,
+    "passed": true
+  },
+  {
+    "supply_V": 9,
+    "input_direction": "rising",
+    "expected_V": 4.8,
+    "measured_V": 4.80117672,
+    "passed": true
+  },
+  {
+    "supply_V": 9,
+    "input_direction": "falling",
+    "expected_V": 4.06,
+    "measured_V": 4.05802717,
+    "passed": true
+  },
+  {
+    "supply_V": 9.5,
+    "input_direction": "rising",
+    "expected_V": 5.05,
+    "measured_V": 5.05080876,
+    "passed": true
+  },
+  {
+    "supply_V": 9.5,
+    "input_direction": "falling",
+    "expected_V": 4.28,
+    "measured_V": 4.27777323,
+    "passed": true
+  }
+]

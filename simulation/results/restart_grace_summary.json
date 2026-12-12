@@ -1,0 +1,155 @@
+{
+  "name": "restart_grace",
+  "passed": true,
+  "samples": 66864,
+  "checks": [
+    {
+      "test": "No simultaneous SET and RESET after settling",
+      "passed": true,
+      "overlap_samples": 0
+    },
+    {
+      "test": "Held button or timed grace continuously inhibits SET and silences buzzer",
+      "passed": true,
+      "start_s": 0.2,
+      "stop_s": 5.75
+    },
+    {
+      "test": "RESET release grace duration in calibrated range",
+      "passed": true,
+      "release_s": 2.8,
+      "grace_delay_s": 3.1298515,
+      "trim_ohms": 80000
+    },
+    {
+      "test": "Open door alarms only after more than 3 seconds from RESET release",
+      "passed": true,
+      "release_to_alarm_s": 3.13776925
+    },
+    {
+      "test": "First release starts grace",
+      "passed": true,
+      "time_s": 0.599951398,
+      "alarm": 0,
+      "reset_enable_V": 0.0627505782
+    },
+    {
+      "test": "Repeated RESET restarts grace",
+      "passed": true,
+      "time_s": 3.79995138,
+      "alarm": 0,
+      "reset_enable_V": 0.0627505552
+    },
+    {
+      "test": "Still quiet within restarted grace",
+      "passed": true,
+      "time_s": 5.69995138,
+      "alarm": 0,
+      "reset_enable_V": 0.0627505243
+    },
+    {
+      "test": "Open door alarms after restarted grace",
+      "passed": true,
+      "time_s": 6.20000174,
+      "alarm": 1,
+      "reset_enable_V": 4.76789313
+    },
+    {
+      "test": "NE555 reset LOW <0.3V when cleared",
+      "passed": true,
+      "maximum_V": 0.062756453
+    },
+    {
+      "test": "Normal green ON red OFF buzzer OFF",
+      "passed": true,
+      "green_min_mA": 1.841963890909091,
+      "red_max_mA": 1.818181860960866e-08
+    },
+    {
+      "test": "Alarm red ON green OFF",
+      "passed": true,
+      "red_min_mA": 2.011645984848485,
+      "green_max_mA": 7.878787884733769e-08
+    },
+    {
+      "test": "Buzzer driver settled saturation <0.3V",
+      "passed": true,
+      "collector_99percent_V": 0.097149818878,
+      "maximum_settled_collector_V": 0.0971498214,
+      "output_edge_allowance_ms": 1
+    }
+  ],
+  "case": {
+    "name": "restart_grace",
+    "stop": 6.5,
+    "maxstep": 0.0001,
+    "door": [
+      [
+        0,
+        1
+      ],
+      [
+        0.3,
+        0
+      ]
+    ],
+    "button": [
+      [
+        0,
+        0
+      ],
+      [
+        0.1,
+        1
+      ],
+      [
+        0.5,
+        0
+      ],
+      [
+        2.5,
+        1
+      ],
+      [
+        2.8,
+        0
+      ]
+    ],
+    "samples": [
+      [
+        0.6,
+        0,
+        "First release starts grace"
+      ],
+      [
+        3.8,
+        0,
+        "Repeated RESET restarts grace"
+      ],
+      [
+        5.7,
+        0,
+        "Still quiet within restarted grace"
+      ],
+      [
+        6.2,
+        1,
+        "Open door alarms after restarted grace"
+      ]
+    ],
+    "quiet_grace_windows": [
+      [
+        0.2,
+        5.75
+      ]
+    ],
+    "measure_delays": [
+      {
+        "release": 2.8,
+        "alarm_expected": true
+      }
+    ]
+  },
+  "electrical_design_sha256": "e8a6088b4b898213bccab70ff52e8afbea3d7fed1dc0ce5232d9f29152bdf710",
+  "simulation_models_sha256": "3634bf967c45ea9be1f11900b78e42d37b562503f3ab26db9f9cade639894ff4"
+}

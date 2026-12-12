@@ -1,0 +1,25 @@
+* Project TC4093 functional macromodel. NOT manufacturer SPICE.
+* Separate comparators and event-driven Schmitt memory avoid analog feedback.
+.subckt TC4093_FUNC Y A B VDD GND params: ICA=0 ICB=0
+Xa A aq VDD GND TC_INPUT ICSTATE={ICA}
+Xb B bq VDD GND TC_INPUT ICSTATE={ICB}
+Braw raw GND V={V(VDD,GND)*(1-V(aq,GND)*V(bq,GND))}
+Rdelay raw delayed 1k
+Cdelay delayed GND 10p
+Bbuffer buffer GND V={V(delayed,GND)}
+Rout buffer Y 1
+.ends TC4093_FUNC
+.subckt TC_INPUT IN OUT VDD GND params: ICSTATE=0
+Bvp vp GND V={2.8+.5*(V(VDD,GND)-5)}
+Bvn vn GND V={ternary_fcn(V(VDD,GND)<10,2.3+.44*(V(VDD,GND)-5),4.5+.42*(V(VDD,GND)-10))}
+Bset set GND V={.5*(1+tanh((V(IN,GND)-V(vp,GND))/.001))}
+Breset reset GND V={.5*(1+tanh((V(vn,GND)-V(IN,GND))/.001))}
+Aadc [set reset GND] [ds dr dz] tc_adc
+.model tc_adc adc_bridge(in_low=.3 in_high=.7)
+Aff dz dz ds dr dq dqb tc_mem
+.model tc_mem d_dff(set_delay=50n reset_delay=50n rise_delay=10n fall_delay=10n ic={ICSTATE})
+Adac [dq] [OUT] tc_dac
+.model tc_dac dac_bridge(out_low=0 out_high=1 out_undef=.5 input_load=1p t_rise=20n t_fall=20n)
+Rin IN GND 1e12
+Cin IN GND 5p
+.ends TC_INPUT

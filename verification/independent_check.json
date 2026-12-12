@@ -1,0 +1,181 @@
+{
+ "monte_carlo_boards": 400,
+ "time_step_us": 50.0,
+ "all_passed": true,
+ "sequence_checks": [
+  {
+   "test": "Startup RESET clears random power-up state",
+   "pass_rate": "400/400",
+   "passed": true
+  },
+  {
+   "test": "Ordinary door opening alarms (response time)",
+   "pass_rate": "400/400",
+   "passed": true,
+   "nominal_ms": 19.0,
+   "range_ms": [
+    14.0,
+    26.0
+   ]
+  },
+  {
+   "test": "Alarm stays latched after door closes",
+   "pass_rate": "400/400",
+   "passed": true
+  },
+  {
+   "test": "RESET press clears alarm",
+   "pass_rate": "400/400",
+   "passed": true,
+   "nominal_ms": 10.0
+  },
+  {
+   "test": "Bypass: open during hold, close inside grace -> silent",
+   "pass_rate": "400/400",
+   "passed": true
+  },
+  {
+   "test": "Bypass: leave open -> alarm when grace ends (calibrated RV1)",
+   "pass_rate": "400/400",
+   "passed": true,
+   "nominal_s": 3.1,
+   "range_s": [
+    3.099,
+    3.101
+   ]
+  },
+  {
+   "test": "Final RESET with door closed -> quiet",
+   "pass_rate": "400/400",
+   "passed": true
+  },
+  {
+   "test": "CD4013 S and R never high together (after 150 ms)",
+   "pass_rate": "400/400",
+   "passed": true
+  },
+  {
+   "test": "Minimum S/R dead time > 1 ms",
+   "pass_rate": "400/400",
+   "passed": true,
+   "nominal_ms": 9.3,
+   "min_ms": 5.8
+  },
+  {
+   "test": "RV1 (0-200k) can reach 3.1 s for every C10/threshold spread",
+   "pass_rate": "400/400",
+   "passed": true,
+   "needed_RV1_k_range": [
+    27.2,
+    155.1
+   ]
+  }
+ ],
+ "grace_with_uncalibrated_RV1_80k": {
+  "nominal_s": 3.12,
+  "range_s": [
+   2.48,
+   3.76
+  ]
+ },
+ "ratings": [
+  {
+   "item": "Supply after D1",
+   "value": "8.70 V",
+   "limit": "CD4000 ≤ 18 V, NE555 ≤ 16 V, caps 16 V",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "item": "Red LED current",
+   "value": "2.05 mA",
+   "limit": "LED 20 mA",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "item": "Green LED current",
+   "value": "1.95 mA",
+   "limit": "LED 20 mA",
+   "ok": true,
+   "note": "1.7 mA if a 3 V true-green LED"
+  },
+  {
+   "item": "Q1/Q2 base drive",
+   "value": "0.35 mA → forced β 5.9",
+   "limit": "saturated if forced β < 20",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "item": "Q3 base drive (buzzer)",
+   "value": "6.9 mA → forced β 4.3 at 30 mA",
+   "limit": "2N3904 Ic ≤ 200 mA",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "item": "Q4 collector (U2 reset hold)",
+   "value": "0.86 mA, Vce(sat) ≈ 0.05–0.1 V",
+   "limit": "NE555 RESET low < 0.3 V (min)",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "item": "CD4013 Q̅ load (R15+R16)",
+   "value": "0.70 mA",
+   "limit": "CD4013B IOH ≈ 0.9 mA min at 10 V",
+   "ok": true,
+   "note": "output droops ~0.3 V; harmless"
+  },
+  {
+   "item": "U4 high level vs CD4093 VT+",
+   "value": "7.0–7.9 V vs ≤ 6.2 V",
+   "limit": "need VOH > VT+(max)",
+   "ok": true,
+   "note": "margin ≥ 0.8 V"
+  },
+  {
+   "item": "Reed switch current",
+   "value": "86 µA",
+   "limit": "reed ≥ tens of mA",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "item": "Button current",
+   "value": "0.87 mA (+ C10 dump ≤ 5.8 mA peak)",
+   "limit": "50 mA",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "item": "Highest resistor dissipation (R11)",
+   "value": "48 mW",
+   "limit": "250 mW",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "item": "Supply current, idle",
+   "value": "≈ 14–24 mA",
+   "limit": "ELVIS VPS 500 mA",
+   "ok": true,
+   "note": "two NE555 draw ~5-10 mA each at 9 V"
+  },
+  {
+   "item": "Supply current, alarm peak",
+   "value": "≈ 54 mA max with a 30 mA buzzer",
+   "limit": "ELVIS VPS 500 mA; 1N5819 1 A",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "item": "Beep rate",
+   "value": "1.89 Hz (high 0.30 s / low 0.23 s)",
+   "limit": "",
+   "ok": true,
+   "note": ""
+  }
+ ]
+}
